@@ -20,7 +20,7 @@ let fails = 0; const errors = [];
 const ok = (cond, msg) => { console.log((cond ? "  ✓ " : "  ✗ ") + msg); if (!cond) fails++; };
 async function ctxFor(dev, state) { const c = await browser.newContext({ ...dev, ...(state ? { storageState: state } : {}) });
   await c.route(/binance|coinbase|supabase|tradingview/, r => r.abort()); return c; }
-const watch = p => p.on("pageerror", e => errors.push(e.message));
+const watch = p => p.on("pageerror", e => { errors.push(e.message); if (process.env.SMOKE_STACK) console.log("PAGE ERROR", e.stack); });
 // change the saved progress before the app's own scripts run (the app saves on exit, so editing after load gets overwritten)
 async function withState(c, fn, arg) { await c.addInitScript(([src, a]) => { if (sessionStorage.getItem("cs-test-done")) return; sessionStorage.setItem("cs-test-done", "1");
   const s = JSON.parse(localStorage.getItem("chartschool-l1") || "{}"); (0, eval)("(" + src + ")")(s, a); s.t = Date.now() + 5000; localStorage.setItem("chartschool-l1", JSON.stringify(s)); }, [fn.toString(), arg]); }
@@ -99,6 +99,23 @@ console.log("Streak grace day");
   await withState(c, (s, last) => { s.streak = { n: 5, last }; }, ymd(new Date(Date.now() - 2 * 864e5)));
   await p.goto(base + "#home"); await p.waitForTimeout(700); await dismiss(p);
   ok(/^5/.test(await p.locator("#streak").innerText()) && await p.locator("#streak.grace").count() === 1, "a missed day shows the streak kept by the grace day");
+  await c.close(); }
+
+console.log("What would you do? reveal (phone, dark)");
+{ const c = await ctxFor({ ...devices["iPhone 13"], colorScheme: "dark" }, seeded); const p = await c.newPage(); watch(p);
+  await p.goto(base + "#floor"); await p.waitForTimeout(700); await dismiss(p);
+  await p.locator("button.door", { hasText: "What would you do" }).dispatchEvent("click"); await p.waitForTimeout(400);
+  for (let i = 0; i < 6 && !(await p.locator("canvas.scen").count()); i++) { await p.locator(".step button.primary").last().dispatchEvent("click"); await p.waitForTimeout(400); }
+  await p.waitForTimeout(800);
+  const H = () => p.evaluate(() => Math.round(document.querySelector("canvas.scen").getBoundingClientRect().height));
+  const hs = [await H()]; await p.locator(".step .row button", { hasText: "Buy" }).dispatchEvent("click");
+  const t0 = Date.now(); while (Date.now() - t0 < 2500) { hs.push(await H()); await p.waitForTimeout(120); }
+  ok(new Set(hs).size === 1, `chart keeps its size while the future plays (${[...new Set(hs)].join(", ")}px)`);
+  const col = await p.evaluate(() => { const b = document.querySelector(".step .row button.picked"); if (!b) return null; const s = getComputedStyle(b); return [s.color, s.backgroundColor]; });
+  ok(col && col[0] !== col[1], "the picked button's label is readable");
+  await p.locator(".scskip").dispatchEvent("click").catch(() => {}); await p.waitForTimeout(600);
+  const txt = await p.locator(".step .fb").innerText().catch(() => "");
+  ok(/You (bought|sold|stood aside)/.test(txt) && !/would have ran/.test(txt), "feedback appears after the reveal, with correct wording");
   await c.close(); }
 
 console.log("Phone layout");

@@ -1118,6 +1118,19 @@ html.is-phone .lnode .nring b{font-size:14px!important}
 .sfx .sdays span.on i{background:var(--good)!important;border-color:var(--good)}
 .sfx .sdays span.now i{background:var(--accent)!important;border-color:var(--accent);box-shadow:none!important}
 .celebrate button.primary:focus-visible{outline:none!important}
+
+/* ---- journal polish 2 (Dec 16): fixes from Patrik's phone ---- */
+.fb::before{display:none!important}
+.card.step .fb{margin-left:0}
+.scstudy{border-radius:6px!important;border:1.5px solid var(--ink)!important;background:var(--panel)!important;box-shadow:3px 3px 0 var(--accent);padding:10px 12px!important;margin-top:10px!important}
+.scstudy .hint{display:block;margin-top:6px}
+.row>button.picked:not(.primary):not(.ghost){background:var(--ink)!important;color:var(--panel)!important;border-color:var(--ink)!important;opacity:1!important;box-shadow:3px 3px 0 var(--accent)}
+.row>button.picked:disabled{cursor:default}
+.cs-reveal{color:var(--ink)!important}
+.scenlive{font-variant-numeric:tabular-nums}
+html.is-phone .row.foot .hint{display:none}
+html{background-color:var(--bg)}
+.today.real::after{right:14px!important;mask-image:linear-gradient(90deg,transparent,#000 35%,#000 80%,transparent)!important;-webkit-mask-image:linear-gradient(90deg,transparent,#000 35%,#000 80%,transparent)!important}
 </style>
 <header class="topbar"><span class="brand">Chart School</span><nav id="topnav" aria-label="Sections"></nav><span class="chip" id="streak"></span><button class="lookbtn" id="lookbtn" aria-label="Appearance: colours and dark mode" title="Colours and dark mode"></button><a class="chip sync" id="sync" href="#sync" hidden></a>
   <div class="themes" role="group" aria-label="Appearance"><button id="th-light" data-t="light">Light</button><button id="th-dark" data-t="dark">Dark</button><button id="th-auto" data-t="auto">Auto</button></div></header>
@@ -1289,8 +1302,8 @@ function drawChart(cv,bars,o={}){
   const P=o.__p==null?1:o.__p,PC=.32,lay=(k)=>P>=1?1:Math.max(0,Math.min(1,(P-PC-k*.11)/.2)),ease=t=>1-Math.pow(1-t,3);
   const vis=o.visible??bars.length;const visD=P>=1?vis:Math.max(1,Math.ceil(vis*Math.min(1,P/PC)));const sb=o.scaleAll?bars:bars.slice(0,vis);
   let lo=Math.min(...sb.map(b=>b.l)),hi=Math.max(...sb.map(b=>b.h));(o.hlines||[]).forEach(l=>{lo=Math.min(lo,l.p);hi=Math.max(hi,l.p)});(o.ovl||[]).forEach(l=>{for(let i=0;i<vis;i++){const v=l.v[i];if(v!=null){lo=Math.min(lo,v);hi=Math.max(hi,v)}}});
-  const log=!!o.log;const f=log?Math.log:v=>v,fi=log?Math.exp:v=>v;const pad=(f(hi)-f(lo))*.07;const top=f(hi)+pad,bot=f(lo)-pad;
-    const L=8,Rp=54,T=10,B=12;const VH=o.vol?Math.round((h-T-B)*.2):0;const OH=o.osc?Math.round((h-T-B)*.4):0;const pw=w-L-Rp,ph=h-T-B-VH-OH;const slot=pw/bars.length;
+  if(o.yr){lo=o.yr[0];hi=o.yr[1]}const log=!!o.log;const f=log?Math.log:v=>v,fi=log?Math.exp:v=>v;const pad=(f(hi)-f(lo))*.07;const top=f(hi)+pad,bot=f(lo)-pad;
+    const L=8,Rp=54,T=10,B=12;const VH=o.vol?Math.round((h-T-B)*.2):0;const OH=o.osc?Math.round((h-T-B)*.4):0;const pw=w-L-Rp,ph=h-T-B-VH-OH;const slot=pw/(o.slots||bars.length);
   const X=i=>L+(i+.5)*slot,Y=p=>T+(top-f(p))/(top-bot)*ph;
   cv._g={X,Y,slot,L,inv:py=>fi(top-(py-T)/ph*(top-bot)),idx:px=>Math.max(0,Math.min(vis-1,Math.floor((px-L)/slot)))};
   // grid
@@ -1314,10 +1327,13 @@ function drawChart(cv,bars,o={}){
   {const q=ease(lay(2));if(q>0)(o.tlines||[]).forEach(l=>{if(l.b.i===l.a.i)return;const sl=(l.b.p-l.a.p)/(l.b.i-l.a.i);const i2f=l.ext?bars.length-1:l.b.i;const i2=l.a.i+(i2f-l.a.i)*q;const lc=rc(l.c)||C.accent;
     x.save();x.beginPath();x.rect(L,T,pw,ph);x.clip();x.strokeStyle=lc;x.lineWidth=l.w||2.2;x.setLineDash(l.dash?[6,4]:[]);x.beginPath();x.moveTo(X(l.a.i),Y(l.a.p));x.lineTo(X(i2),Y(l.a.p+sl*(i2-l.a.i)));x.stroke();x.setLineDash([]);x.restore();
     if(l.label&&q>=1){const lx=Math.max(L+2,Math.min(X(l.labAt!=null?l.labAt:l.a.i)+4,L+pw-120)),lp=l.a.p+sl*((lx-X(l.a.i))/slot);x.fillStyle=lc;x.fillText(l.label,lx,Y(lp)+(l.labBelow!=null?(l.labBelow?14:-10):(sl>0?12:-10)))}})}
-  if(vis<bars.length){x.strokeStyle=C.muted;x.setLineDash([4,4]);x.beginPath();x.moveTo(X(vis)-slot/2,T);x.lineTo(X(vis)-slot/2,T+ph);x.stroke();x.setLineDash([]);
+  if(vis<bars.length&&!o.noFuture){x.strokeStyle=C.muted;x.setLineDash([4,4]);x.beginPath();x.moveTo(X(vis)-slot/2,T);x.lineTo(X(vis)-slot/2,T+ph);x.stroke();x.setLineDash([]);
     x.fillStyle=C.muted;x.fillText("future hidden",Math.min(X(vis)+4,L+pw-80),T+10)}
   {const q=ease(lay(1));if(q>0)(o.hlines||[]).forEach(l=>{const lc=rc(l.c)||C.accent;x.strokeStyle=lc;x.lineWidth=l.w||2;x.setLineDash(l.dash?[6,4]:[]);x.beginPath();x.moveTo(L,Y(l.p));x.lineTo(L+pw*q,Y(l.p));x.stroke();x.setLineDash([]);
-    if(l.label&&q>=1){x.fillStyle=lc;x.fillText(l.label,L+4,Y(l.p)-9)}})}
+    })
+    if(q>=1){const ls=(o.hlines||[]).filter(l=>l.label).map(l=>({l,y:Y(l.p)-9})).sort((a,b)=>a.y-b.y);const G=15;
+      ls.forEach((a,k)=>{a.y=Math.max(a.y,T+7);if(k)a.y=Math.max(a.y,ls[k-1].y+G)});for(let k=ls.length-1;k>=0;k--){const lim=k<ls.length-1?ls[k+1].y-G:T+ph-7;if(ls[k].y>lim)ls[k].y=lim}
+      ls.forEach(a=>{const tw=x.measureText(a.l.label).width,lx=L+pw-tw-10;x.fillStyle=C.panel;x.fillRect(lx-4,a.y-7,tw+8,14);x.fillStyle=rc(a.l.c)||C.accent;x.fillText(a.l.label,lx,a.y)})}}
   if(o.aim&&bars[o.aim.i]&&!o.aim.t){const b=bars[o.aim.i],px=X(o.aim.i),bw=Math.max(slot,6);x.fillStyle=tint("--accent",.18);x.fillRect(px-bw/2,T,bw,ph);x.strokeStyle=C.accent;x.lineWidth=1.5;x.strokeRect(px-bw/2-1,Y(b.h)-4,bw+2,Y(b.l)-Y(b.h)+8)}
   else if(o.aim&&bars[o.aim.i]){const a=o.aim,b=bars[a.i],px=X(a.i);x.fillStyle=tint("--accent",.16);x.fillRect(px-Math.max(slot,6)/2,T,Math.max(slot,6),ph);
     const py=a.t==="H"?Y(b.h)-9:Y(b.l)+9;x.beginPath();x.arc(px,py,8,0,6.283);x.strokeStyle=a.del?C.bad:C.accent;x.lineWidth=2.5;x.stroke();
@@ -2880,7 +2896,7 @@ function tlineRound(el,done,opts={}){const type=pick(["up","down"]);const rw=rwF
     if(pts.length>=2)pts=[];if(!pts.includes(i))pts.push(i);sfx("tap");chk.disabled=pts.length<2;rerenderAll()});
   const chk=h("button",{class:"primary",disabled:"",on:{click:check}},"Check my line");
   el.append(h("p",{class:"task"},opts.prompt||("This market is in "+(type==="up"?"an uptrend":"a downtrend")+". Tap two swing "+(T==="L"?"lows":"highs")+" to draw its trendline. Taps snap to the nearest "+(T==="L"?"low":"high")+". A third tap starts over.")),cv,h("div",{class:"row"},chk),f);
-  function check(){checked=true;chk.disabled=true;const [a,b]=pts.slice().sort((x,y)=>x-y);const why=[];const isPiv=i=>pv.some(p=>Math.abs(p-i)<=1);
+  function check(){if(checked||pts.length<2)return;checked=true;chk.disabled=true;const [a,b]=pts.slice().sort((x,y)=>x-y);const why=[];const isPiv=i=>pv.some(p=>Math.abs(p-i)<=1);
     const lo=Math.min(...bars.map(x=>x.l)),hi=Math.max(...bars.map(x=>x.h)),tol=(hi-lo)*.015;const at=i=>val(a)+(val(b)-val(a))*(i-a)/(b-a);
     if(!isPiv(a)||!isPiv(b))why.push("both points should be clear swing "+(T==="L"?"lows":"highs"));
     if(T==="L"?val(b)<=val(a):val(b)>=val(a))why.push(T==="L"?"an uptrend line slopes up":"a downtrend line slopes down");
@@ -3176,33 +3192,43 @@ const fmtR=r=>(r>=0?"+":"−")+Math.abs(r).toFixed(1)+"R";
 function scenarioRound(el,done){const myst=CS_MYST;CS_MYST=false;const g=scPick();const b=g.bars,i0=SC.ctx-1;const risk=SC.stopA*atrAt(b,i0);let vis=SC.ctx,lines=[];
   const cv=h("canvas",{class:"chart scen"});let shown=false;
   /* before you choose, only the past is drawn, so the candles fill the chart and stay easy to read */
-  let cdl=null;mountChart(cv,()=>shown?[b,{visible:vis,box:{from:i0,to:i0,c:"--accent"},hlines:lines,labels:cdl?[{i:cdl.from,p:cdl.bull?Math.min(...b.slice(cdl.from,cdl.to+1).map(x=>x.l)):Math.max(...b.slice(cdl.from,cdl.to+1).map(x=>x.h)),below:cdl.bull,text:sigLabelText(cdl.key,CDL[cdl.key].n),c:sigColor(cdl.key)}]:[]}]:[b.slice(0,SC.ctx),{box:{from:i0,to:i0,c:"--accent"},noPx:myst}]);
+  /* after you choose, the view glides out to make room for the future (tw 0→1), then the future is plotted smoothly: pos is a fractional candle count and the newest candle grows from its open */
+  const rng=a=>[Math.min(...a.map(x=>x.l)),Math.max(...a.map(x=>x.h))];const yr0=rng(b.slice(0,SC.ctx));let yr1=yr0,tw=0,pos=SC.ctx,fin=false;
+  const grow=(x,t)=>{const c=x.o+(x.c-x.o)*t,top=Math.max(x.o,x.c),btm=Math.min(x.o,x.c);return Object.assign({},x,{c,h:Math.max(x.o,c)+(x.h-top)*t,l:Math.min(x.o,c)-(btm-x.l)*t})};
+  const view=()=>{const n=Math.min(b.length,Math.floor(pos)),fr=pos-n,arr=b.slice(0,n);if(fr>0&&n<b.length)arr.push(grow(b[n],fr));const e_=1-Math.pow(1-tw,3);
+    return{bars:arr,slots:SC.ctx+(b.length-SC.ctx)*e_,yr:[yr0[0]+(yr1[0]-yr0[0])*e_,yr0[1]+(yr1[1]-yr0[1])*e_]}};
+  let cdl=null;const dr=mountChart(cv,()=>{if(!shown)return[b.slice(0,SC.ctx),{box:{from:i0,to:i0,c:"--accent"},noPx:myst}];const v=view();return[v.bars,{slots:v.slots,yr:v.yr,noFuture:true,noPx:myst&&!fin,box:{from:i0,to:i0,c:"--accent"},hlines:lines,labels:cdl?[{i:cdl.from,p:cdl.bull?Math.min(...b.slice(cdl.from,cdl.to+1).map(x=>x.l)):Math.max(...b.slice(cdl.from,cdl.to+1).map(x=>x.h)),below:cdl.bull,text:sigLabelText(cdl.key,CDL[cdl.key].n),c:sigColor(cdl.key)}]:[]}]});
   const f=h("div",{hidden:""});const btns={};const nm={buy:"Buy",sell:"Sell (short)",aside:"Stand aside"};
-  const row=h("div",{class:"row"},...Object.keys(nm).map(k=>btns[k]=h("button",{on:{click:()=>answer(k)}},nm[k])));
+  const row=h("div",{class:"row"},...Object.keys(nm).map(k=>btns[k]=h("button",{on:{click:()=>answer(k)}},nm[k])));const hintP=h("p",{class:"hint"},"Each trade: stop 1.5 ATR away, target 2× the risk, 25 candles to work.");
   const src=myst?"Mystery chart: coin and date hidden":g.meta?`Real ${g.meta.sym} ${g.meta.iv==="D"?"daily":"4-hour"} chart`:"Practice chart";
-  el.append(h("p",{class:"task",html:src+". It stops at the boxed candle. What would you do?"}),cv,row,h("p",{class:"hint"},"Each trade: stop 1.5 ATR away, target 2× the risk, 25 candles to work."),f);
-  function answer(k){Object.values(btns).forEach(x=>x.disabled=true);btns[k].classList.add("pick-good");
+  el.append(h("p",{class:"task",html:src+". It stops at the boxed candle. What would you do?"}),cv,row,hintP,f);
+  function answer(k){Object.values(btns).forEach(x=>x.disabled=true);btns[k].classList.add("picked");hintP.remove();
     const L=scSim(b,i0,1,risk),S=scSim(b,i0,-1,risk);const res={buy:L.r,sell:S.r,aside:0};const mine=res[k];const best=Object.keys(res).reduce((a,c)=>res[c]>res[a]?c:a,"aside");
     const rd=scRead(b,i0);const pr=scProcess(k,rd);const e=b[i0].c;
     if(k!=="aside"){const r=k==="buy"?L:S;lines=[{p:e,c:"--muted",w:1,label:"entry"},{p:r.stop,c:"--bad",w:1.5,dash:true,label:"stop"},{p:r.tgt,c:"--good",w:1.5,dash:true,label:"target"}]}
-    const end=k==="buy"?L.at:k==="sell"?S.at:b.length-1;shown=true;
+    const end=k==="buy"?L.at:k==="sell"?S.at:b.length-1;yr1=rng(b);lines.forEach(l=>{yr1=[Math.min(yr1[0],l.p),Math.max(yr1[1],l.p)]});shown=true;
     /* play the future candle by candle */
     /* play the future slowly, one candle at a time, with a live score; it slows down when price nears the stop or target. Tap Skip to jump to the end */
     const dir=k==="buy"?1:k==="sell"?-1:0,tr=k==="buy"?L:k==="sell"?S:null;let skip=false,tm=null;
-    const liveEl=h("p",{class:"scenlive"},"Watching what happens next…");const skipB=h("button",{class:"ghost scskip",on:{click:()=>{skip=true;clearTimeout(tm);vis=end+1;wrap.remove();finish()}}},"Skip ▶▶");const wrap=h("div",{class:"row scenrow"},liveEl,skipB);f.before(wrap);
-    const step=()=>{if(!cv.isConnected)return;vis=Math.min(end+1,vis+1);rerenderAll();const j=vis-1,n=j-i0,c=b[j].c;let near=false;
-      if(dir){const r=dir*(c-e)/risk;near=r<-.6||r>SC.tgtR-.6;liveEl.textContent=`Candle ${n} of ${b.length-1-i0} · ${fmtR(r)}${near?(r<0?" · close to your stop…":" · close to your target…"):""}`;liveEl.className="scenlive "+(r>=0?"up":"dn")}
-      else{const pc=(c-e)/e*100;liveEl.textContent=`Candle ${n} of ${b.length-1-i0} · price ${pc>=0?"+":"−"}${Math.abs(pc).toFixed(1)}% since the box`;liveEl.className="scenlive"}
-      if(vis<end+1)tm=setTimeout(step,near?480:260);else{tm=setTimeout(()=>{if(!skip){wrap.remove();finish()}},500)}};tm=setTimeout(step,600);
-    function finish(){vis=b.length;rerenderAll();
-      const ok=k===best||mine>0;const how=r=>r.how==="target"?"hit the target, "+fmtR(r.r):r.how==="stop"?"stopped out, −1R":"ran out of time at "+fmtR(r.r);
-      const cd=scCandle(b,i0);cdl=cd;rerenderAll();const study=(!ok||!pr.ok)?scStudy(k,rd,pr,cd,ok):[];scPinSave(study);
+    const liveEl=h("p",{class:"scenlive"},"Watching what happens next…");const skipB=h("button",{class:"ghost scskip",on:{click:()=>{if(skip)return;skip=true;cancelAnimationFrame(tm);tw=1;pos=end+1;wrap.remove();finish()}}},"Skip ▶▶");const wrap=h("div",{class:"row scenrow"},liveEl,skipB);f.before(wrap);
+    let last=-1,t0=0,lastN=-1;const TW=520;
+    const say=n=>{const j=i0+n,c=b[j].c;let near=false;if(dir){const r=dir*(c-e)/risk;near=r<-.6||r>SC.tgtR-.6;liveEl.textContent=`Candle ${n} of ${b.length-1-i0} · ${fmtR(r)}${near?(r<0?" · close to your stop…":" · close to your target…"):""}`;liveEl.className="scenlive "+(r>=0?"up":"dn")}
+      else{const pc=(c-e)/e*100;liveEl.textContent=`Candle ${n} of ${b.length-1-i0} · price ${pc>=0?"+":"−"}${Math.abs(pc).toFixed(1)}% since the box`;liveEl.className="scenlive"}return near};
+    let near=false;const rm=matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const frame=now=>{if(!cv.isConnected||skip)return;if(!t0)t0=now;const dt=last<0?0:Math.min(64,now-last);last=now;
+      if(tw<1){tw=rm?1:Math.min(1,(now-t0)/TW)}else{pos=Math.min(end+1,pos+dt/1000*(rm?40:near?2.4:4.2))}
+      const n=Math.floor(pos)-1-i0;if(n>lastN&&n>0){lastN=n;near=say(n)}dr();
+      if(pos<end+1)tm=requestAnimationFrame(frame);else setTimeout(()=>{if(!skip){skip=true;wrap.remove();finish()}},450)};tm=requestAnimationFrame(frame);
+    function finish(){tw=1;pos=b.length;fin=true;dr();
+      const ok=k===best||mine>0;const how=r=>r.how==="target"?"hit the target, "+fmtR(r.r):r.how==="stop"?"stopped out, −1R":"ran out of time at "+fmtR(r.r);const wh=r=>r.how==="target"?"hit the target, "+fmtR(r.r):r.how==="stop"?"been stopped out, −1R":"run out of time at "+fmtR(r.r);
+      const cd=scCandle(b,i0);cdl=cd;dr();const study=(!ok||!pr.ok)?scStudy(k,rd,pr,cd,ok):[];scPinSave(study);
       state.scen=state.scen||{n:0,r:0,good:0};const sc=state.scen;sc.n++;sc.r=+(sc.r+mine).toFixed(2);if(pr.ok)sc.good++;save();
-      const cdTxt=cd?`<br>🕯 The last candles before the box made a <b>${CDL[cd.key].n}</b> (labelled) ${sigBadge(cd.key)}`:"";
+      const cdTxt=cd?`<br>The last candles before the box made a <b>${CDL[cd.key].n}</b> (labelled) ${sigBadge(cd.key)}`:"";
       const stTxt=study.length?`<div class="scstudy"><b>📌 Study again</b>${study.map(x=>`<div><span class="n">Lesson ${x.n}</span> ${x.L.t}${x.slide&&x.slide!==x.L.t?": "+x.slide:""}</div>`).join("")}<span class="hint">Pinned in the Notes tab.</span></div>`:"";
       fb(f,ok?"good":"bad",`<b>${k==="aside"?"You stood aside: 0R.":"You "+(k==="buy"?"bought":"sold")+": "+how(k==="buy"?L:S)+"."}</b> `+
-        (k!=="buy"?"Buying would have "+how(L)+". ":"")+(k!=="sell"?"Selling would have "+how(S)+". ":"")+
-        `<br>Before the box: ${rd.text}. ${pr.t}${cdTxt}${stTxt}<br><span class="scstat">One trade proves nothing; good process wins over many. Your scenarios: ${sc.n} played, ${fmtR(sc.r)} total, ${sc.good} with good process.</span>`+(myst&&g.meta?`<div class="cs-reveal">It was ${String(g.meta.sym).replace(/[^A-Za-z0-9.\-]/g,"")}, ${g.meta.iv==="D"?"daily":"4-hour"}, ${new Date(g.meta.t).toLocaleDateString("en-GB",{month:"long",year:"numeric"})}</div>`:"")+(g.meta?rwTag(g):""));
+        (k!=="buy"?"Buying would have "+wh(L)+". ":"")+(k!=="sell"?"Selling would have "+wh(S)+". ":"")+
+        `<br>Before the box: ${rd.text}. ${pr.t}${cdTxt}${stTxt}<br><span class="scstat">One trade proves nothing; good process wins over many. Your scenarios: ${sc.n} played, ${fmtR(sc.r)} total, ${sc.good} with good process.</span>`+(myst&&g.meta?`<div class="cs-reveal">It was ${String(g.meta.sym).replace(/[^A-Za-z0-9.\-]/g,"")}, ${g.meta.iv==="D"?"daily":"4-hour"}, ${new Date(g.meta.t).toLocaleDateString("en-GB",{month:"long",year:"numeric"})}</div>`:"")+(g.meta&&!myst?rwTag(g):""));
+      requestAnimationFrame(()=>{if(f.isConnected&&f.getBoundingClientRect().top>innerHeight*.75)f.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"})});
       done(ok)}}}
 ROUNDS.wwyd=(el,d)=>scenarioRound(el,d);
 
@@ -3598,7 +3624,7 @@ function fitPhone(){if(!IS_PHONE()||FIT_Q||!(document.body.classList.contains("f
   /* 1. once answered, keep only the picked and the right answer */
   app.querySelectorAll(".opts").forEach(box=>{if(box.querySelector(".pick-good,.pick-bad"))[...box.children].forEach(b=>{if(b.disabled&&!b.matches(".pick-good,.pick-bad")&&!b.hidden)b.hidden=true})});
   const step=app.querySelector(".step")||app.querySelector(".card:not([hidden])");if(step)step.classList.remove("tight");
-  const els=[...app.querySelectorAll("canvas.chart:not(.mcanvas),figure.dg svg")].filter(e=>e.offsetParent!==null);
+  const els=[...app.querySelectorAll("canvas.chart:not(.mcanvas):not(.scen),figure.dg svg")].filter(e=>e.offsetParent!==null);
   els.forEach(e=>{e.style.height="";e.style.maxHeight=""});
   /* 2. shrink charts and diagrams, 3. then tighten the text if it still doesn't fit */
   const shrink=min0=>{if(!els.length||over()<=0)return;const mn=e=>e.classList&&e.classList.contains("ind")?Math.max(min0,190):e.classList&&e.classList.contains("prof")?Math.max(min0,125):min0;const hs=els.map(e=>e.getBoundingClientRect().height);const room=hs.reduce((t,v,i)=>t+Math.max(0,v-mn(els[i])),0);if(room<=0)return;
