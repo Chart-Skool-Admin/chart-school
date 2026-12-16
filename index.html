@@ -1,4 +1,7 @@
 <meta charset="utf-8">
+<!-- Security: only these sites may run code in this page or receive data from it. Add a host here before the app uses a new one. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://s3.tradingview.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://gkcifetzhyfmnmwexkce.supabase.co https://api.binance.com https://data-api.binance.vision https://api.exchange.coinbase.com https://raw.githubusercontent.com wss://stream.binance.com:9443 wss://data-stream.binance.vision wss://ws-feed.exchange.coinbase.com; frame-src https://*.tradingview.com https://*.tradingview-widget.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>Patrik's Chart School</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -988,6 +991,10 @@ async function sbAuth(path,body){const r=await fetch(SBC.url+"/auth/v1/"+path,{m
   const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error_description||j.msg||j.message||("HTTP "+r.status));return j}
 function sbKeep(j){if(j&&j.access_token)sbSaveSess({at:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000,uid:j.user&&j.user.id,email:j.user&&j.user.email});return j}
 async function sbToken(){if(!SB.sess)return null;if(Date.now()>SB.sess.exp-60000){try{sbKeep(await sbAuth("token?grant_type=refresh_token",{refresh_token:SB.sess.rt}))}catch(e){if(/invalid|expired|not found/i.test(e.message))sbSaveSess(null);throw e}}return SB.sess&&SB.sess.at}
+/* sign out everywhere it counts: tell Supabase to cancel this session's refresh token, then forget it here (offline still signs out locally) */
+function sbSignOut(){const x=SB.sess;sbSaveSess(null);if(!x||!SBC)return;
+  (async()=>{let at=x.at;if(Date.now()>x.exp-60000){try{at=(await sbAuth("token?grant_type=refresh_token",{refresh_token:x.rt})).access_token}catch(e){return}}
+    if(at)await fetch(SBC.url+"/auth/v1/logout?scope=local",{method:"POST",headers:{apikey:SBC.key,Authorization:"Bearer "+at},keepalive:true})})().catch(()=>{})}
 async function sbRest(method,q,body){const at=await sbToken();if(!at)throw new Error("signed out");
   const r=await fetch(SBC.url+"/rest/v1/progress"+q,{method,headers:{apikey:SBC.key,Authorization:"Bearer "+at,"Content-Type":"application/json",Prefer:"resolution=merge-duplicates,return=minimal"},body:body?JSON.stringify(body):undefined});
   if(!r.ok)throw new Error("HTTP "+r.status);return method==="GET"?r.json():null}
@@ -5034,7 +5041,7 @@ function sbView(m){const card=h("section",{class:"card"});m.append(card);setTime
   if(SB.sess){const lab={on:"Synced",start:"Connecting…",wait:"Offline right now",err:"Sync problem"}[SY.mode]||"Synced";
     card.append(h("div",{class:"eyebrow"},"Phone + Mac sync"),h("h2",{},lab),h("p",{class:"lead"},"Signed in as "+(sbName(SB.sess.email)||"you")+". Your progress saves to your account, so every device where you sign in picks up where you stopped."),
       installSteps(),
-      h("div",{class:"row"},h("button",{on:{click:()=>{sbSaveSess(null);SY.ref=null;SY.ready=false;setSync("signin");route()}}},"Sign out")))}
+      h("div",{class:"row"},h("button",{on:{click:()=>{sbSignOut();SY.ref=null;SY.ready=false;setSync("signin");route()}}},"Sign out")))}
   else{const em=h("input",{type:"text",autocomplete:"username",autocapitalize:"none",autocorrect:"off",spellcheck:"false",placeholder:"Username"}),pw=h("input",{type:"password",autocomplete:"current-password",placeholder:"Password (at least 8 characters)"});const f=h("div",{hidden:""});
     const go=async up=>{const u=em.value.trim().toLowerCase(),p=pw.value;if(!/^[a-z0-9._-]{3,30}$/.test(u)){fb(f,"bad","Usernames are 3 to 30 letters or numbers (dots, dashes and underscores are fine too).");return}if(p.length<8){fb(f,"bad","Passwords need at least 8 characters.");return}const e=u+SB_DOM;
       try{if(up){const j=await sbAuth("signup",{email:e,password:p});if(j.access_token){sbKeep(j);sbStart();route();return}fb(f,"info","Check your email and tap the confirmation link. Then come back here and press <b>Sign in</b>.");return}
