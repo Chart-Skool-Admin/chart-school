@@ -40,6 +40,28 @@ const tests = {
     const r = JSON.parse(C.row.s); r.mins = { 1: 99 }; r.t = Date.now() + 1000; C.row = { s: JSON.stringify(r), t: r.t }; await pull(p);
     ok((await saved(p)).mins?.[1] === 99, "the other device's progress still arrives");
     ok(await p.locator("h3", { hasText: /^1 of 20/ }).count() === 1, "question 1 of 20 is still on screen"); },
+  async "Phone and Mac progress combine"() {
+    const pin = (id, n, x) => ({ id, n, slide: null, seen: false, qi: -1, kind: null, ...x }), grp = (t, ...items) => ({ t, lv: 1, items });
+    const today = await (async () => { const p = await device({}); const d = await p.evaluate(() => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }); await p.context().close(); return d; })();
+    const phone = { t: now + 9e5, done: { l1: true }, cards: {}, best: {}, kst: { trend: [1, 1], sr: [9, 5] }, calib: { sure: [1, 1], guess: [4, 2] }, scen: { n: 1, r: 1, good: 1 }, dayQ: { d: today, n: 3 }, recallMs: 5,
+      study: { practice: grp(1, pin("both", 2), pin("phone", 3), pin("dupB", 6)), gate: grp(50, pin("newTry", 4)), gate2: grp(90) }, rp: { runs: [[1, 1, 1, 111]], best: 1 } };
+    const mac = { t: now, done: { l2: true }, cards: {}, best: {}, kst: { trend: [40, 20], pivot: [10, 2] }, calib: { sure: [30, 20] }, scen: { n: 25, r: 12, good: 14 }, dayQ: { d: today, n: 11 }, recallMs: 900,
+      study: { practice: grp(2, pin("both", 2, { seen: true, due: today, ck: 1 }), pin("mac", 5), pin("dupA", 6)), gate: grp(40, pin("oldTry", 7)), gate2: grp(80, pin("cleared", 9)) }, rp: { runs: [[2, 1, 1, 222], [3, 1, 1, 333]], best: 3 } };
+    const C = cloud(phone), m = await device(mac, C); await m.goto(base + "#home"); await m.waitForTimeout(3500); const s = await saved(m), ids = g => (s.study?.[g]?.items || []).map(x => x.id);
+    ok(s.done.l1 && s.done.l2, "finished lessons from both");
+    ok(["both", "phone", "mac"].every(x => ids("practice").includes(x)), "study pins from both");
+    ok(ids("practice").filter(x => /^dup/.test(x)).length === 1, "the same pin made on both devices appears once");
+    ok((s.study.practice.items.find(x => x.id === "both") || {}).ck === 1, "a pin you already read stays read");
+    ok(ids("gate").join() === "newTry" && !ids("gate2").length, "a newer test replaces the older test's pins");
+    ok(JSON.stringify([s.kst.trend, s.kst.pivot, s.kst.sr]) === "[[40,20],[10,2],[9,5]]", "weak-spot scores keep the fuller record of each chart type");
+    ok(JSON.stringify([s.calib.sure, s.calib.guess]) === "[[30,20],[4,2]]" && s.scen.n === 25, "confidence and scenario stats keep the fuller record");
+    ok(s.dayQ.n === 11 && s.recallMs === 900, "today's count keeps the higher number");
+    ok(s.rp.runs.map(x => x[3]).join() === "111,222,333" && s.rp.best === 3, "replay runs from both");
+    const f = await device(phone, C); await f.goto(base + "#home"); await f.waitForTimeout(3500); await pull(m); await pull(f);
+    const n = C.saves; await pull(m); await pull(f); await pull(m);
+    ok(C.saves === n, "two open devices settle down instead of saving back and forth");
+    const sort = o => o && typeof o === "object" && !Array.isArray(o) ? Object.fromEntries(Object.keys(o).sort().map(k => [k, sort(o[k])])) : o;
+    const a = await saved(m), b = await saved(f); ok(["study", "kst", "calib", "scen", "rp", "done"].every(k => JSON.stringify(sort(a[k])) === JSON.stringify(sort(b[k]))), "both devices end up the same"); },
 };
 const only = process.argv[2];
 for (const [name, run] of Object.entries(tests)) { if (only && !name.includes(only)) continue; console.log(name); try { await run(); } catch (e) { ok(false, "stopped: " + e.message.split("\n")[0]); } }

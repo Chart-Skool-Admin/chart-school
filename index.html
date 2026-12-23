@@ -1150,6 +1150,15 @@ const ONLINE_URL="https://claude.ai/artifact/AYxgv4v2EN9CgiwkwDCtGZ";
 const SY={ref:null,ready:false,busy:false,again:false,timer:null,lastSent:"",mode:"start"};
 function fillState(s){s.done=s.done||{};s.best=s.best||{};s.cards=s.cards||{};s.streak=s.streak||{n:0,last:null};s.pos=s.pos||{};s.v=2;return s}
 /* combine another device's copy with ours: settings come from the newer copy, and no finished lesson, best score or reviewed card is ever lost */
+/* running scores ({kind:[tries,right]}): the copy with more tries wins, kind by kind. Adding them up would count the same answers twice. */
+function mergeTally(a,b){const out=Object.assign({},a);for(const k in b||{})if(!out[k]||(b[k][0]||0)>(out[k][0]||0))out[k]=b[k];return out}
+/* study pins: practice and scenario pins from both devices are kept; for a level test the newest attempt replaces the older one's pins */
+function mergeStudy(a,b){const out=Object.assign({},a);const far=x=>x.done?1e3:x.seen?1+(x.ck||0):0;
+  for(const G in b||{}){const p=out[G],q=b[G];if(!p){out[G]=q;continue}const test=/^gate/.test(G);if(test&&(p.t||0)!==(q.t||0)){if((q.t||0)>(p.t||0))out[G]=q;continue}
+    const items=[...(p.items||[])];(q.items||[]).forEach(y=>{const i=items.findIndex(x=>x.id&&x.id===y.id);
+      if(i>=0){if(far(y)>far(items[i]))items[i]=y}else if(y.seen||!items.some(x=>!x.seen&&x.n===y.n&&x.slide===y.slide))items.push(y)});
+    out[G]=Object.assign({},p,{t:Math.max(p.t||0,q.t||0),lv:Math.max(p.lv||0,q.lv||0)||null,items})}
+  return out}
 function mergeIn(o){if(!o||typeof o!=="object")return false;const before=JSON.stringify(state);const mine=JSON.parse(before);
   const newer=(o.t||0)>(mine.t||0);const base=fillState(newer?JSON.parse(JSON.stringify(o)):mine),ot=fillState(newer?mine:JSON.parse(JSON.stringify(o)));
   for(const k in ot.done)if(ot.done[k]&&!base.done[k]){base.done[k]=ot.done[k];delete base.pos[k]}
@@ -1161,7 +1170,14 @@ function mergeIn(o){if(!o||typeof o!=="object")return false;const before=JSON.st
   if(ot.ach)base.ach=Object.assign({},ot.ach,base.ach||{});
   if(ot.jr||base.jr){const seen=new Set();base.jr=[...(base.jr||[]),...(ot.jr||[])].filter(e=>e&&typeof e.t==="number"&&!seen.has(e.t)&&seen.add(e.t)).sort((a,b)=>a.t-b.t).slice(-400)}
   if(ot.ctSeen)base.ctSeen=Object.assign({},ot.ctSeen,base.ctSeen||{});
-  if(ot.rp&&(!base.rp||(ot.rp.runs||[]).length>(base.rp.runs||[]).length))base.rp=ot.rp;if(ot.pa&&(!base.pa||(ot.pa.tr||[]).length>(base.pa.tr||[]).length))base.pa=ot.pa;if(ot.plan&&!(base.plan&&Object.values(base.plan).some(v=>v)))base.plan=ot.plan;
+  if(ot.study)base.study=mergeStudy(base.study,ot.study);
+  if(ot.kst)base.kst=mergeTally(base.kst,ot.kst);if(ot.calib)base.calib=mergeTally(base.calib,ot.calib);
+  if(ot.scen&&(!base.scen||(ot.scen.n||0)>(base.scen.n||0)))base.scen=ot.scen;
+  if(ot.dayQ&&(!base.dayQ||ot.dayQ.d>base.dayQ.d||(ot.dayQ.d===base.dayQ.d&&ot.dayQ.n>base.dayQ.n)))base.dayQ=ot.dayQ;
+  if(ot.recallMs)base.recallMs=Math.max(base.recallMs||0,ot.recallMs);
+  if(ot.rp){const p=base.rp||{},seen=new Set(),best=[p.best,ot.rp.best].filter(v=>v!=null);
+    base.rp=Object.assign({},ot.rp,p,{runs:[...(p.runs||[]),...(ot.rp.runs||[])].filter(r=>r&&!seen.has(r[3])&&seen.add(r[3])).sort((a,b)=>a[3]-b[3]).slice(-200),best:best.length?Math.max(...best):null})}
+  if(ot.pa&&(!base.pa||(ot.pa.tr||[]).length>(base.pa.tr||[]).length))base.pa=ot.pa;if(ot.plan&&!(base.plan&&Object.values(base.plan).some(v=>v)))base.plan=ot.plan;
   if(ot.tv&&ot.tv.done){base.tv=base.tv||{};base.tv.done=Object.assign({},ot.tv.done,base.tv.done||{})}
   /* each setting is decided on its own: the most recently changed one wins, and this device's choice stays when neither side has a date. The live chart object is reused so an open chart keeps saving. */
   const lt=mine.setT||{},rt=o.setT||{},live=state.tv&&state.tv.chart;base.setT={};
@@ -3975,8 +3991,9 @@ const words=t=>(t||"").toLowerCase().replace(/<[^>]+>/g," ").match(/[a-z][a-z0-9
 function studySlide(L,txt){const want=new Set(words(txt).filter(w=>!STOP.has(w)));if(!want.size)return null;const tmp=document.createElement("div");tmp.innerHTML=NOTES[L.id]||"";let best=null,bs=0;
   [...tmp.children].forEach(el=>{const h4=el.querySelector("h4");const title=h4?h4.textContent:(el.classList.contains("remember")?"Remember":"Notes");const ws=new Set(words(el.textContent));let sc=0;want.forEach(w=>{if(ws.has(w))sc++});if(sc>bs){bs=sc;best=title}});return bs>=3?best:null}
 function studySave(G,miss){state.study=state.study||{};const items=[];const add=(n,slide,qi)=>{const ex=items.find(x=>x.n===n&&x.slide===slide);if(ex){if(qi>=0&&!(ex.qi>=0))ex.qi=qi;return}items.push({id:Math.random().toString(36).slice(2,9),n,slide,seen:false,qi:qi>=0?qi:-1,kind:qi>=0?null:LESSON_ROUND[n]||null})};
+  /* a clean test saves an empty, dated list, so another device can't bring the old pins back */
   miss.forEach(m=>{if(m.l){const L=LESSONS.find(x=>x.n===m.l);if(L)add(m.l,studySlide(L,m.txt),gateBank(G).indexOf(m.tq))}else((TEST_TASK_LESSON[G]||{})[m.task]||[]).forEach(n=>add(n,null))});
-  if(items.length)state.study[G]={t:Date.now(),lv:(LEVELS.find(x=>x.gate===G)||{}).n,items};else delete state.study[G]}
+  state.study[G]={t:Date.now(),lv:(LEVELS.find(x=>x.gate===G)||{}).n,items}}
 /* every open study pin, one per lesson+slide */
 function studyItems(){const out=[];Object.entries(state.study||{}).forEach(([G,v])=>(v.items||[]).forEach(it=>{if(!it.seen)out.push(Object.assign({G,lv:v.lv},it))}));return out}
 /* after you reread a pin, it quizzes you: right away (or in the next session) and again the next day. Two right in a row and it's done */
