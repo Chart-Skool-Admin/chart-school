@@ -1108,7 +1108,7 @@ button.opt:disabled:not(.pick-good):not(.pick-bad):not(.picked){opacity:.45;tran
 /* motion pass: trade playback */
 .scenlive{display:flex;align-items:baseline;gap:10px;min-width:0}.scenlive .scr{font-size:22px;font-weight:600;flex:none}.scenlive>span{color:var(--muted);font-size:13px}
 /* motion pass: the streak as tally marks */
-.sfx{position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;background:color-mix(in srgb,var(--bg) 96%,transparent);animation:cs-over 2.7s linear both}
+.sfx{position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;background:var(--bg);animation:cs-over 2.7s linear both}
 @keyframes cs-over{0%,100%{opacity:0}7%,88%{opacity:1}}
 .cs-tally{display:block;max-width:80vw;height:auto;overflow:visible}
 .cs-tally path{fill:none;stroke:var(--ink);stroke-width:3.4;stroke-linecap:round}
@@ -1139,15 +1139,15 @@ button.opt:disabled:not(.pick-good):not(.pick-bad):not(.picked){opacity:.45;tran
 .cs-file>i,.cs-file .pg{background:var(--panel);border:1.5px solid var(--ink);border-radius:4px}
 .cs-file>i{position:absolute;inset:0}.cs-file .b1{transform:translate(4px,-7px) rotate(1.3deg);animation:cs-tuck 520ms var(--ease) backwards}.cs-file .b2{transform:translate(7px,-12px) rotate(2.4deg)}
 @keyframes cs-tuck{from{transform:none}}
-.cs-file .pg{position:relative;padding:14px 16px 12px 34px;box-shadow:3px 3px 0 color-mix(in srgb,var(--ink) 70%,transparent);transform:rotate(-.6deg);animation:cs-filed 560ms var(--ease) backwards}
+.cs-file .pg{position:relative;padding:14px 14px 12px 32px;box-shadow:3px 3px 0 color-mix(in srgb,var(--ink) 70%,transparent);transform:rotate(-.6deg);animation:cs-filed 560ms var(--ease) backwards}
 @keyframes cs-filed{from{opacity:0;transform:translateY(70px) rotate(4deg)}}
 .cs-file .pg::before{content:"";position:absolute;left:20px;top:0;bottom:0;border-left:1.5px solid color-mix(in srgb,var(--accent) 45%,transparent)}
-.cs-file .d,.cs-file dt{font:500 12px var(--f-mono);color:var(--muted)}.cs-file h3{font:600 21px/1.2 var(--f-display);margin:3px 70px 8px 0}
+.cs-file .d,.cs-file dt{font:500 12px var(--f-mono);color:var(--muted)}.cs-file h3{font:600 21px/1.2 var(--f-display);margin:3px 0 8px}.cs-file .pg:has(.stp) h3{margin-right:84px}
 .cs-file .mid{display:flex;justify-content:space-between;align-items:flex-end;gap:14px}.cs-big{display:block;font:600 42px/1.05 var(--f-display);font-variant-numeric:tabular-nums}
-.cs-file .cs-skill{width:150px!important;height:62px!important;flex:none;margin:0;overflow:visible}
+.cs-file .mid>div{flex:none}.cs-file .mid .d{white-space:nowrap}.cs-file .cs-skill{width:auto!important;height:auto!important;flex:0 1 150px;min-width:0;margin:0}
 .cs-file .now{animation:cs-fade 120ms ease 420ms both}.cs-file .now rect{transform-box:fill-box;transform-origin:50% 100%;animation:cs-growy 700ms var(--ease) 440ms backwards}.cs-file .now.dn rect{transform-origin:50% 0}@keyframes cs-growy{from{transform:scaleY(.02)}}
-.cs-file dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px 14px;margin:12px 0 0;padding-top:10px;border-top:1.5px solid color-mix(in srgb,var(--ink) 18%,transparent)}.cs-file dd{margin:1px 0 0;font-weight:600}
-.cs-file .stp{position:absolute;right:14px;top:16px;border:2.5px solid var(--good);color:var(--good);font:600 13px var(--f-mono);padding:3px 8px;border-radius:3px;transform:rotate(-9deg);animation:cs-slam 380ms var(--ease) 1150ms backwards}
+.cs-file dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:8px 12px;margin:12px 0 0;padding-top:10px;border-top:1.5px solid color-mix(in srgb,var(--ink) 18%,transparent)}.cs-file dd{margin:1px 0 0;font-weight:600}
+.cs-file .stp{position:absolute;right:12px;top:32px;border:2.5px solid var(--good);color:var(--good);font:600 13px var(--f-mono);padding:3px 8px;border-radius:3px;transform:rotate(-9deg);animation:cs-slam 380ms var(--ease) 1150ms backwards}
 </style>
 <header class="topbar"><span class="brand">Chart School</span><nav id="topnav" aria-label="Sections"></nav><span class="chip" id="streak"></span><button class="lookbtn" id="lookbtn" aria-label="Appearance: colours and dark mode" title="Colours and dark mode"></button><a class="chip sync" id="sync" href="#sync" hidden></a>
   <div class="themes" role="group" aria-label="Appearance"><button id="th-light" data-t="light">Light</button><button id="th-dark" data-t="dark">Dark</button><button id="th-auto" data-t="auto">Auto</button></div></header>
@@ -3783,7 +3783,7 @@ function streakFx(n,grace){try{const old=document.querySelector(".sfx");if(old)o
   const t=today(),wk=["S","M","T","W","T","F","S"],dots=[],miss=csMissed(n,grace);let left=n;
   for(let k=0;k<7;k++){const ds=addDays(t,-k),m=ds===miss,on=!m&&left>0;if(on)left--;dots.unshift(h("span",{class:(on?"on":m?"miss":"")+(k===0?" now":"")},h("i",{}),wk[new Date(ds+"T12:00").getDay()]))}
   const mile={3:"3 in a row. It's becoming a habit.",7:"A full week.",14:"Two weeks strong.",30:"A whole month. Respect.",50:"50 days. Real discipline.",100:"100 days. Master trader habits."};
-  const sub=grace?"You missed yesterday. Your weekly grace day kept the streak.":n===1?"First mark on the page. Come back tomorrow for the next one.":mile[n]||(n%5===0?"Five more days. Bundle closed.":"Practise again tomorrow to keep it going.");
+  const sub=grace?"You missed yesterday. Your weekly grace day kept the streak.":n===1?"First mark on the page. Come back tomorrow for the next one.":mile[n]||(n%5===0?(n===5?"Five days. ":"")+"Bundle closed.":"Practise again tomorrow to keep it going.");
   const num=h("b",{});csRoll(num,String(n-1).padStart(String(n).length,"0"));
   const ov=h("div",{class:"sfx",role:"status","aria-live":"polite","aria-label":n+" day streak. "+sub,on:{click:()=>ov.remove()}},csTally(n),
     h("div",{class:"snum"},num,h("small",{},"day streak")),h("div",{class:"ssub"},sub),h("div",{class:"sdays"},...dots));

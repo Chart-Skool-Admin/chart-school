@@ -55,8 +55,12 @@ console.log("Daily page rotation");
     names.add((await p.locator(".cs-fmt").textContent()).replace(/.*: /, "")); await c.close(); }
   ok(names.size >= 3, `formats change from day to day (${[...names].join(", ")})`); }
 
-console.log("A Today session runs start to finish (phone)");
-{ const c = await ctxFor(devices["iPhone 13"], seeded); const p = await c.newPage(); watch(p);
+console.log("A Today session runs start to finish (phone, with Reduce Motion on: motion still plays)");
+{ const c = await ctxFor({ ...devices["iPhone 13"], colorScheme: "dark", reducedMotion: "reduce" }, seeded); const p = await c.newPage(); watch(p);
+  const yd = ymd(new Date(Date.now() - 864e5));
+  await withState(c, (s, yd) => { s.streak = { n: 4, last: yd }; s.jr = [{ d: yd, t: Date.now() - 864e5, k: "today", f: "spot", r: 5, a: 10, m: 8 }]; }, yd);
+  let tally = null, path = null, page = null;
+  const shot = async n => { if (process.env.SHOTS) await p.screenshot({ path: `${process.env.SHOTS}/${n}.png` }); };
   await p.goto(base + "#home"); await p.waitForTimeout(900); await dismiss(p);
   await p.locator("#start").dispatchEvent("click"); await p.waitForTimeout(500);
   let steps = 0, last = "", same = 0, sawDaily = false;
@@ -64,6 +68,9 @@ console.log("A Today session runs start to finish (phone)");
     const sig = await p.evaluate(() => (document.querySelector(".sbar .score") || {}).textContent + "|" + (document.querySelector(".step") || {}).textContent?.slice(0, 60));
     if (/Today's page/i.test(sig)) sawDaily = true;
     if (sig === last) { same++; if (same > 30) break; } else { same = 0; last = sig; steps++; }
+    if (!tally && await p.locator(".sfx").count()) { tally = await p.evaluate(() => [document.querySelectorAll(".cs-tally path").length, document.querySelectorAll(".cs-tally .slash.new").length, document.getAnimations().length]); await p.waitForTimeout(1100); await shot("streak"); }
+    if (!path && await p.locator(".cs-lp").count()) { path = await p.evaluate(() => [document.querySelectorAll(".cs-lp .me").length, document.querySelectorAll(".cs-lp .leg").length]); await p.waitForTimeout(2700); await shot("lesson"); }
+    if (!page && await p.locator(".cs-file .pg").count()) { await p.waitForTimeout(1900); await shot("page"); page = await p.evaluate(() => { const e = JSON.parse(localStorage.getItem("chartschool-l1")).jr.pop(); return { big: document.querySelector(".cs-big").textContent, want: e.a ? Math.round(100 * e.r / e.a) + "%" : e.m + " min", over: document.documentElement.scrollHeight - innerHeight, wide: document.documentElement.scrollWidth - innerWidth }; }); }
     if (!(await p.locator(".sbar").count())) break;
     const opt = p.locator(".step button.opt:not([disabled]):not([hidden])").first();
     const act = p.locator(".step .row > button:not(.primary):not(.ghost):not(.whybtn):not([disabled])").first();
@@ -79,8 +86,12 @@ console.log("A Today session runs start to finish (phone)");
   if (process.env.DEBUG) { console.log("    last screen:", last); await p.screenshot({ path: "/tmp/stuck.png" }); console.log(await p.evaluate(() => [...document.querySelectorAll(".step button")].map(b => b.textContent + (b.disabled ? "[d]" : "") + (b.offsetParent ? "" : "[h]") + "<" + b.className + ">").join(" | "))); }
   ok(steps > 8, `went through ${steps} steps`);
   const jrN = await p.evaluate(() => (JSON.parse(localStorage.getItem("chartschool-l1") || "{}").jr || []).length);
-  ok(jrN >= 1, "finishing the session adds a journal page");
+  ok(jrN === 2, "finishing the session adds a journal page");
   ok(sawDaily, "the day's page was part of the session");
+  ok(tally && tally[0] === 5 && tally[1] === 1 && tally[2] > 0, `day 5 draws the fifth tally mark (${tally})`);
+  ok(path && path[0] === 1 && path[1] === 1, `finishing the lesson inks the level path (${path})`);
+  ok(page && page.big === page.want, `the filed page ends on the real score (${page && page.big} = ${page && page.want})`);
+  ok(page && page.over <= 1 && page.wide <= 1, `the filed page fits the phone screen (${page && page.over}px over)`);
   await c.close(); }
 
 console.log("Journal page and skill chart");
