@@ -20,7 +20,7 @@ let fails = 0; const errors = [];
 const ok = (cond, msg) => { console.log((cond ? "  ✓ " : "  ✗ ") + msg); if (!cond) fails++; };
 async function ctxFor(dev, state) { const c = await browser.newContext({ ...dev, ...(state ? { storageState: state } : {}) });
   await c.route(/binance|coinbase|supabase|tradingview/, r => r.abort()); return c; }
-const watch = p => p.on("pageerror", e => errors.push(e.message));
+const watch = p => p.on("pageerror", e => { errors.push(e.message); if (process.env.SMOKE_STACK) console.log("PAGE ERROR", e.stack); });
 // change the saved progress before the app's own scripts run (the app saves on exit, so editing after load gets overwritten)
 async function withState(c, fn, arg) { await c.addInitScript(([src, a]) => { if (sessionStorage.getItem("cs-test-done")) return; sessionStorage.setItem("cs-test-done", "1");
   const s = JSON.parse(localStorage.getItem("chartschool-l1") || "{}"); (0, eval)("(" + src + ")")(s, a); s.t = Date.now() + 5000; localStorage.setItem("chartschool-l1", JSON.stringify(s)); }, [fn.toString(), arg]); }
@@ -55,8 +55,12 @@ console.log("Daily page rotation");
     names.add((await p.locator(".cs-fmt").textContent()).replace(/.*: /, "")); await c.close(); }
   ok(names.size >= 3, `formats change from day to day (${[...names].join(", ")})`); }
 
-console.log("A Today session runs start to finish (phone)");
-{ const c = await ctxFor(devices["iPhone 13"], seeded); const p = await c.newPage(); watch(p);
+console.log("A Today session runs start to finish (phone, with Reduce Motion on: motion still plays)");
+{ const c = await ctxFor({ ...devices["iPhone 13"], colorScheme: "dark", reducedMotion: "reduce" }, seeded); const p = await c.newPage(); watch(p);
+  const yd = ymd(new Date(Date.now() - 864e5));
+  await withState(c, (s, yd) => { s.streak = { n: 4, last: yd }; s.jr = [{ d: yd, t: Date.now() - 864e5, k: "today", f: "spot", r: 5, a: 10, m: 8 }]; }, yd);
+  let tally = null, path = null, page = null;
+  const shot = async n => { if (process.env.SHOTS) await p.screenshot({ path: `${process.env.SHOTS}/${n}.png` }); };
   await p.goto(base + "#home"); await p.waitForTimeout(900); await dismiss(p);
   await p.locator("#start").dispatchEvent("click"); await p.waitForTimeout(500);
   let steps = 0, last = "", same = 0, sawDaily = false;
@@ -64,6 +68,9 @@ console.log("A Today session runs start to finish (phone)");
     const sig = await p.evaluate(() => (document.querySelector(".sbar .score") || {}).textContent + "|" + (document.querySelector(".step") || {}).textContent?.slice(0, 60));
     if (/Today's page/i.test(sig)) sawDaily = true;
     if (sig === last) { same++; if (same > 30) break; } else { same = 0; last = sig; steps++; }
+    if (!tally && await p.locator(".sfx").count()) { tally = await p.evaluate(() => [document.querySelectorAll(".cs-tally path").length, document.querySelectorAll(".cs-tally .slash.new").length, document.getAnimations().length]); await p.waitForTimeout(1100); await shot("streak"); }
+    if (!path && await p.locator(".cs-lp").count()) { path = await p.evaluate(() => [document.querySelectorAll(".cs-lp .me").length, document.querySelectorAll(".cs-lp .leg").length]); await p.waitForTimeout(2700); await shot("lesson"); }
+    if (!page && await p.locator(".cs-file .pg").count()) { await p.waitForTimeout(1900); await shot("page"); page = await p.evaluate(() => { const e = JSON.parse(localStorage.getItem("chartschool-l1")).jr.pop(); return { big: document.querySelector(".cs-big").textContent, want: e.a ? Math.round(100 * e.r / e.a) + "%" : e.m + " min", over: document.documentElement.scrollHeight - innerHeight, wide: document.documentElement.scrollWidth - innerWidth }; }); }
     if (!(await p.locator(".sbar").count())) break;
     const opt = p.locator(".step button.opt:not([disabled]):not([hidden])").first();
     const act = p.locator(".step .row > button:not(.primary):not(.ghost):not(.whybtn):not([disabled])").first();
@@ -79,8 +86,12 @@ console.log("A Today session runs start to finish (phone)");
   if (process.env.DEBUG) { console.log("    last screen:", last); await p.screenshot({ path: "/tmp/stuck.png" }); console.log(await p.evaluate(() => [...document.querySelectorAll(".step button")].map(b => b.textContent + (b.disabled ? "[d]" : "") + (b.offsetParent ? "" : "[h]") + "<" + b.className + ">").join(" | "))); }
   ok(steps > 8, `went through ${steps} steps`);
   const jrN = await p.evaluate(() => (JSON.parse(localStorage.getItem("chartschool-l1") || "{}").jr || []).length);
-  ok(jrN >= 1, "finishing the session adds a journal page");
+  ok(jrN === 2, "finishing the session adds a journal page");
   ok(sawDaily, "the day's page was part of the session");
+  ok(tally && tally[0] === 5 && tally[1] === 1 && tally[2] > 0, `day 5 draws the fifth tally mark (${tally})`);
+  ok(path && path[0] === 1 && path[1] === 1, `finishing the lesson inks the level path (${path})`);
+  ok(page && page.big === page.want, `the filed page ends on the real score (${page && page.big} = ${page && page.want})`);
+  ok(page && page.over <= 1 && page.wide <= 1, `the filed page fits the phone screen (${page && page.over}px over)`);
   await c.close(); }
 
 console.log("Journal page and skill chart");
@@ -99,6 +110,23 @@ console.log("Streak grace day");
   await withState(c, (s, last) => { s.streak = { n: 5, last }; }, ymd(new Date(Date.now() - 2 * 864e5)));
   await p.goto(base + "#home"); await p.waitForTimeout(700); await dismiss(p);
   ok(/^5/.test(await p.locator("#streak").innerText()) && await p.locator("#streak.grace").count() === 1, "a missed day shows the streak kept by the grace day");
+  await c.close(); }
+
+console.log("What would you do? reveal (phone, dark)");
+{ const c = await ctxFor({ ...devices["iPhone 13"], colorScheme: "dark" }, seeded); const p = await c.newPage(); watch(p);
+  await p.goto(base + "#floor"); await p.waitForTimeout(700); await dismiss(p);
+  await p.locator("button.door", { hasText: "What would you do" }).dispatchEvent("click"); await p.waitForTimeout(400);
+  for (let i = 0; i < 6 && !(await p.locator("canvas.scen").count()); i++) { await p.locator(".step button.primary").last().dispatchEvent("click"); await p.waitForTimeout(400); }
+  await p.waitForTimeout(800);
+  const H = () => p.evaluate(() => Math.round(document.querySelector("canvas.scen").getBoundingClientRect().height));
+  const hs = [await H()]; await p.locator(".step .row button", { hasText: "Buy" }).dispatchEvent("click");
+  const t0 = Date.now(); while (Date.now() - t0 < 2500) { hs.push(await H()); await p.waitForTimeout(120); }
+  ok(new Set(hs).size === 1, `chart keeps its size while the future plays (${[...new Set(hs)].join(", ")}px)`);
+  const col = await p.evaluate(() => { const b = document.querySelector(".step .row button.picked"); if (!b) return null; const s = getComputedStyle(b); return [s.color, s.backgroundColor]; });
+  ok(col && col[0] !== col[1], "the picked button's label is readable");
+  await p.locator(".scskip").dispatchEvent("click").catch(() => {}); await p.waitForTimeout(600);
+  const txt = await p.locator(".step .fb").innerText().catch(() => "");
+  ok(/You (bought|sold|stood aside)/.test(txt) && !/would have ran/.test(txt), "feedback appears after the reveal, with correct wording");
   await c.close(); }
 
 console.log("Phone layout");
