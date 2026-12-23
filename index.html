@@ -1131,6 +1131,28 @@ html.is-phone .lnode .nring b{font-size:14px!important}
 html.is-phone .row.foot .hint{display:none}
 html{background-color:var(--bg)}
 .today.real::after{right:14px!important;mask-image:linear-gradient(90deg,transparent,#000 35%,#000 80%,transparent)!important;-webkit-mask-image:linear-gradient(90deg,transparent,#000 35%,#000 80%,transparent)!important}
+
+/* ================= motion pass (Dec 23): answers ================= */
+.cs-roll{display:inline-flex;line-height:1;height:1em;overflow:hidden;font-variant-numeric:tabular-nums;vertical-align:-.12em;white-space:pre}
+.cs-roll>span{display:block;height:1em}.cs-col{display:block;transition:transform 480ms var(--ease)}.cs-col i{display:block;height:1em;font-style:normal;text-align:center}
+/* "backwards" and not "both": a finished entrance must let go of transform, or the press never shows */
+.opts>button.opt{animation-fill-mode:backwards!important}
+button.opt:active:not(:disabled),.row>button:active:not(:disabled){transform:scale(.97);transition-duration:90ms}
+button.opt.pick-good::after{content:none!important}
+button.opt.pick-good{padding-right:46px}
+.cs-tick{position:absolute;right:12px;top:50%;width:24px;height:24px;margin-top:-12px;overflow:visible;pointer-events:none}
+.cs-tick path{fill:none;stroke:var(--good);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;animation:cs-pen 300ms var(--ease) 60ms forwards}
+.late .cs-tick path{animation-delay:340ms}
+button.opt.pick-good.late{transition-delay:280ms}
+/* struck through by pen: one line, drawn left to right, that also follows answers of two or three lines */
+button.opt.pick-bad>span:not(.k){text-decoration:none}
+button.opt.pick-bad .w{background:linear-gradient(var(--bad),var(--bad)) 0 55%/100% 2px no-repeat;animation:cs-strike 280ms var(--ease) backwards}
+@keyframes cs-strike{from{background-size:0 2px}}
+button.opt:disabled:not(.pick-good):not(.pick-bad):not(.picked){opacity:.45;transform:scale(.985);transition:opacity 220ms var(--ease) 120ms,transform 220ms var(--ease) 120ms}
+/* the short answer buttons under charts answer back too */
+.row>button.pick-good:not(.primary):not(.ghost){background:var(--good-bg)!important;border-color:var(--good)!important;color:var(--good)!important;font-weight:600;opacity:1}
+.row>button.pick-bad:not(.primary):not(.ghost){background:linear-gradient(var(--bad),var(--bad)) 50% 52%/calc(100% - 20px) 2px no-repeat,var(--bad-bg)!important;border-color:var(--bad)!important;color:var(--muted)!important;opacity:1;animation:cs-nudge 280ms var(--ease)}
+@media (prefers-reduced-motion:reduce){.cs-col,button.opt:disabled{transition:none!important}.cs-tick path{animation:none;stroke-dashoffset:0}button.opt.pick-bad .w,.row>button.pick-bad{animation:none!important}button.opt.pick-good.late{transition:none}}
 </style>
 <header class="topbar"><span class="brand">Chart School</span><nav id="topnav" aria-label="Sections"></nav><span class="chip" id="streak"></span><button class="lookbtn" id="lookbtn" aria-label="Appearance: colours and dark mode" title="Colours and dark mode"></button><a class="chip sync" id="sync" href="#sync" hidden></a>
   <div class="themes" role="group" aria-label="Appearance"><button id="th-light" data-t="light">Light</button><button id="th-dark" data-t="dark">Dark</button><button id="th-auto" data-t="auto">Auto</button></div></header>
@@ -3546,15 +3568,15 @@ function calText(r){const [n,ok]=r.sure;return n?ok+" of "+n:"–"}
 function mcq(el,q,onAnswer,opt){opt=opt||{};const order=shuffle(q.o.map((t,i)=>i));const box=h("div",{class:"opts"});let done=false,picked=null,cr=null;
   /* with opt.conf: pick an answer, then say how sure you are, then see if it's right */
   const reveal=(i,btn,conf)=>{done=true;const ok=i===q.a;
-    [...box.children].forEach(b=>{b.disabled=true;b.classList.remove("picked")});btn.classList.add(ok?"pick-good":"pick-bad");box.children[order.indexOf(q.a)].classList.add("pick-good");
-    if(IS_PHONE()){[...box.children].forEach(b=>{if(!b.classList.contains("pick-good")&&!b.classList.contains("pick-bad"))b.hidden=true});const cf=el.querySelector(".qpic");if(cf&&q.ex)cf.hidden=true}
+    [...box.children].forEach(b=>{b.disabled=true;b.classList.remove("picked")});btn.classList.add(ok?"pick-good":"pick-bad");const right=box.children[order.indexOf(q.a)];right.classList.add("pick-good");if(!ok)right.classList.add("late");right.append(csTick());
+    if(IS_PHONE()){csGlide([...new Set([btn,right])],()=>[...box.children].forEach(b=>{if(!b.classList.contains("pick-good")&&!b.classList.contains("pick-bad"))b.hidden=true}));const cf=el.querySelector(".qpic");if(cf&&q.ex)cf.hidden=true}
     if(conf){state.calib=state.calib||{};const a=state.calib[conf]=state.calib[conf]||[0,0];a[0]++;if(ok)a[1]++;CAL_RUN[conf][0]++;if(ok)CAL_RUN[conf][1]++}
     /* paint the pick first, then do the heavier work (feedback, example chart, fitting) on the next frame, so the tap feels instant */
     requestAnimationFrame(()=>setTimeout(()=>onAnswer(ok,conf),0))};
   order.forEach((i,k)=>box.append(h("button",{class:"opt","data-key":String(k+1),on:{click:e=>{if(done)return;if(Date.now()-STEP_AT<300)return;/* ignore a tap that carried over from the last screen */
     const btn=e.currentTarget;if(!opt.conf)return reveal(i,btn,null);
     [...box.children].forEach(b=>b.classList.remove("picked"));btn.classList.add("picked");picked={i,btn};sfx("tap");
-    if(!cr){cr=h("div",{class:"confrow"},h("span",{class:"cq"},"How sure are you?"),...CONF.map(([c,l])=>h("button",{class:"cbtn",on:{click:()=>{if(done||!picked)return;cr.remove();reveal(picked.i,picked.btn,c)}}},l)));box.after(cr);try{fitPhone()}catch(_){}}}}},h("span",{class:"k"},String(k+1)),h("span",{},q.o[i]))));
+    if(!cr){cr=h("div",{class:"confrow"},h("span",{class:"cq"},"How sure are you?"),...CONF.map(([c,l])=>h("button",{class:"cbtn",on:{click:()=>{if(done||!picked)return;cr.remove();reveal(picked.i,picked.btn,c)}}},l)));box.after(cr);try{fitPhone()}catch(_){}}}}},h("span",{class:"k"},String(k+1)),h("span",{},h("span",{class:"w"},q.o[i])))));
   /* opt.recall: answer in your head before the options appear. Pulling an answer out of memory (not just recognising it) is what makes it stick */
   if(opt.recall){box.hidden=true;const t0=Date.now();const rc=h("div",{class:"recall"},h("div",{class:"rcbrain","aria-hidden":"true"},"🧠"),h("div",{class:"rctxt"},h("b",{},"Say the answer in your head first."),h("span",{},"Then check it against the options.")),
       h("button",{class:"primary big",id:"next",on:{click:()=>{rc.remove();box.hidden=false;box.classList.add("optsin");STEP_AT=Date.now();state.recallMs=(state.recallMs||0)+Math.min(6e4,Date.now()-t0);sfx("tap");try{fitPhone()}catch(_){};try{deskFit()}catch(_){}}}},"Show options"));
@@ -3670,7 +3692,8 @@ window.addEventListener("resize",deskFit);
 let STEP_AT=0;
 function renderStep(){STEP_AT=Date.now();try{document.activeElement&&document.activeElement.blur&&document.activeElement.blur()}catch(e){}live.clear();app.innerHTML="";const S_=SESSION;while(S_.steps[S_.i]&&S_.steps[S_.i].speedq&&S_.speedEnd&&Date.now()>S_.speedEnd)S_.i++;const st=S_.steps[S_.i];const total=S_.steps.length;
   const bar=h("div",{class:"sbar"},h("button",{class:"ghost",on:{click:exitSession},"aria-label":"Exit session"},"✕ Exit"),
-    h("div",{class:"track"},h("i",{style:"width:"+Math.round(S_.i/(total-1)*100)+"%"})),h("span",{class:"score"},Math.min(S_.i+1,total)+" / "+total));
+    h("div",{class:"track"},h("i",{style:"width:"+(S_.pct||0)+"%"})),h("span",{class:"score"},Math.min(S_.i+1,total)+" / "+total));
+  {const ti=bar.querySelector(".track i");S_.pct=Math.round(S_.i/(total-1)*100);requestAnimationFrame(()=>requestAnimationFrame(()=>{ti.style.width=S_.pct+"%"}))}
   const card=h("section",{class:"card step"+(st.fmt?" fmt-"+st.fmt:"")});app.append(bar,card);if(st.speedq&&S_.speedEnd)csTimer(bar,S_);
   const go=()=>{if(st.lesson&&st.idx!=null){state.pos[st.lesson]=st.idx+1;save()}S_.i++;renderStep()};
   const T=st.t;
@@ -3816,6 +3839,18 @@ function levelPath(next){const lv=curLevel();if(HOME_LV==null||HOME_LV>PROGRAM.l
    Patrik stopped when it felt repetitive, so every day now opens with a different kind of page,
    each session leaves a dated page in "My journal", and one missed day a week doesn't break the streak. */
 let CS_MYST=false;
+const csStill=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
+const csNS="http://www.w3.org/2000/svg";
+function csEl(t,a,par){const e=document.createElementNS(csNS,t);for(const k in a)e.setAttribute(k,a[k]);if(par)par.append(e);return e}
+/* rolling digits: each digit is a 0-9 strip that slides to its number. Screen readers get the plain text */
+function csRoll(el,txt){txt=String(txt);el.classList.add("cs-roll");el.setAttribute("role","text");el.setAttribute("aria-label",txt);
+  if(el.children.length!==txt.length){el.textContent="";for(let i=0;i<txt.length;i++)el.append(h("span",{"aria-hidden":"true"}))}
+  [...txt].forEach((ch,i)=>{const s=el.children[i];if(/\d/.test(ch)){let c=s.querySelector(".cs-col");if(!c){s.textContent="";c=h("span",{class:"cs-col"},...[..."0123456789"].map(d=>h("i",{},d)));s.append(c)}c.style.transform="translateY("+(-ch)+"em)"}else s.textContent=ch})}
+/* a pen tick, drawn stroke by stroke */
+function csTick(){const v=csEl("svg",{class:"cs-tick",viewBox:"0 0 24 24","aria-hidden":"true"});csEl("path",{d:"M3 13l6 6L21 5",pathLength:"1"},v);return v}
+/* the two answers left on screen glide to their new place instead of jumping when the others are cleared away */
+function csGlide(els,change){const was=els.map(e=>e.getBoundingClientRect().top);change();if(csStill())return;
+  els.forEach((e,i)=>{const d=was[i]-e.getBoundingClientRect().top;if(Math.abs(d)>1&&e.animate)e.animate([{translate:"0 "+d+"px"},{translate:"0 0"}],{duration:280,easing:"cubic-bezier(.23,1,.32,1)"})})}
 const CS_FMTS=[
   {id:"chart",name:"Chart of the day",sub:"One real chart. Make the call, then watch what really happened."},
   {id:"spot",name:"Spot it",sub:"Two charts from what you've learned. Find the signal before it's explained."},
