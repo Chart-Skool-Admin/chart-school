@@ -229,36 +229,7 @@ a{color:var(--accent)}
 @keyframes boxIn{from{opacity:0;transform:scale(.85) translateY(20px)}to{opacity:1;transform:none}}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
 
-/* ---------- streak-up animation: plays once each day the streak grows ---------- */
-.sfx{position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;background:radial-gradient(circle at 50% 42%,rgba(255,140,40,.38),rgba(16,11,7,.88) 62%);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);animation:sfxBg 3.6s ease-in-out both}
-.sfx .sfl{position:relative;width:150px;height:150px;display:flex;align-items:center;justify-content:center;animation:sfxFly 3.6s cubic-bezier(.5,0,.3,1) both}
-.sfx .sfl i{font-style:normal;font-size:104px;line-height:1;display:block;transform-origin:50% 90%;animation:sfxIn .7s cubic-bezier(.2,1.6,.4,1) both,sfxFlick .32s ease-in-out .7s 5 alternate}
-.sfx .sglow{position:absolute;inset:-30px;border-radius:50%;background:radial-gradient(circle,rgba(255,190,70,.75),rgba(255,120,40,0) 65%);animation:sfxGlow 1.1s ease-in-out infinite alternate}
-.sfx .sring{position:absolute;left:50%;top:55%;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;border:4px solid #ffb43c;opacity:0;animation:sfxRing .9s ease-out .25s both}
-.sfx .sem{position:absolute;left:50%;top:60%;width:8px;height:8px;border-radius:50%;background:#ffc04a;box-shadow:0 0 8px #ff8a2a;opacity:0;animation:sfxEmber 1.5s ease-out var(--d) both}
-.sfx .snum{position:relative;height:64px;overflow:hidden;margin-top:4px;font-family:var(--f-head,inherit);font-weight:800;font-size:56px;line-height:64px;color:#fff;text-shadow:0 2px 14px rgba(255,120,30,.8);animation:sfxTxt 3.6s ease both}
-.sfx .snum b{display:block;font-weight:inherit}
-.sfx .snum .old{animation:sfxOut .45s cubic-bezier(.5,0,.3,1) .55s both}
-.sfx .snum .new{position:absolute;inset:0;text-align:center;animation:sfxUp .5s cubic-bezier(.2,1.5,.4,1) .6s both}
-.sfx .slab{color:#fff;font-weight:700;font-size:18px;letter-spacing:.02em;text-shadow:0 1px 8px rgba(0,0,0,.5);animation:sfxTxt 3.6s ease both}
-.sfx .ssub{color:rgba(255,255,255,.85);font-size:14px;margin-top:4px;text-shadow:0 1px 8px rgba(0,0,0,.5);animation:sfxTxt 3.6s ease both}
-.sfx .sdays{display:flex;gap:7px;margin-top:14px;animation:sfxTxt 3.6s ease both}
-.sfx .sdays span{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:600;color:rgba(255,255,255,.75)}
-.sfx .sdays span i{width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.2);display:block}
-.sfx .sdays span.on i{background:linear-gradient(#ffcf55,#ff7a2a)}
-.sfx .sdays span.now i{animation:sfxDot .5s cubic-bezier(.2,1.8,.4,1) .7s both;box-shadow:0 0 0 3px rgba(255,255,255,.85)}
 #streak.sbump{animation:sfxChip .6s cubic-bezier(.2,1.8,.4,1)}
-@keyframes sfxBg{0%{opacity:0}12%,78%{opacity:1}100%{opacity:0}}
-@keyframes sfxIn{0%{transform:scale(0) rotate(-20deg)}70%{transform:scale(1.25) rotate(6deg)}100%{transform:scale(1)}}
-@keyframes sfxFlick{from{transform:scale(1,1) skewX(-3deg)}to{transform:scale(1.06,.95) skewX(3deg)}}
-@keyframes sfxGlow{from{transform:scale(.85);opacity:.7}to{transform:scale(1.1);opacity:1}}
-@keyframes sfxRing{0%{opacity:.9;transform:scale(.3)}100%{opacity:0;transform:scale(2.2)}}
-@keyframes sfxEmber{0%{opacity:0;transform:translate(0,0) scale(.6)}15%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(.2)}}
-@keyframes sfxOut{to{transform:translateY(-64px);opacity:0}}
-@keyframes sfxUp{from{transform:translateY(64px) scale(.6);opacity:0}to{transform:none;opacity:1}}
-@keyframes sfxTxt{0%{opacity:0;transform:translateY(10px)}15%,75%{opacity:1;transform:none}90%,100%{opacity:0}}
-@keyframes sfxDot{from{transform:scale(0)}to{transform:scale(1)}}
-@keyframes sfxFly{0%,72%{transform:none;opacity:1}100%{transform:translate(var(--fx,0),var(--fy,-40vh)) scale(.15);opacity:.2}}
 @keyframes sfxChip{0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1)}}
 
 .rankbar{display:flex;align-items:center;gap:10px;width:100%;padding:9px 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-size:14px;text-align:left;cursor:pointer}
@@ -1099,16 +1070,6 @@ html.is-phone .card:not(.lpath),html.is-phone .card.today{box-shadow:3px 3px 0 v
 html.is-phone .lnode .nring b{font-size:14px!important}
 .hfit1 .card.today .cs-fmt{display:none}
 /* streak-up overlay: the page dims to paper, the day gets stamped */
-.sfx{background:color-mix(in srgb,var(--bg) 90%,transparent)!important;backdrop-filter:none!important}
-.sfx .sglow,.sfx .sem{display:none!important}
-.sfx .sring{border:4px solid var(--accent)!important;box-shadow:inset 0 0 0 4px var(--bg),inset 0 0 0 6px var(--accent)}
-.sfx .snum{color:var(--ink)!important;text-shadow:none!important;font-family:var(--f-display)!important;font-weight:600!important}
-.sfx .slab{color:var(--ink)!important;text-shadow:none!important;font-family:var(--f-display);font-weight:600!important}
-.sfx .ssub{color:var(--muted)!important;text-shadow:none!important}
-.sfx .sdays span{color:var(--muted)!important;font-family:var(--f-mono)}
-.sfx .sdays span i{background:transparent!important;border:1.5px solid var(--ink)}
-.sfx .sdays span.on i{background:var(--good)!important;border-color:var(--good)}
-.sfx .sdays span.now i{background:var(--accent)!important;border-color:var(--accent);box-shadow:none!important}
 .celebrate button.primary:focus-visible{outline:none!important}
 
 /* ---- journal polish 2 (Dec 16): fixes from Patrik's phone ---- */
@@ -1146,6 +1107,22 @@ button.opt:disabled:not(.pick-good):not(.pick-bad):not(.picked){opacity:.45;tran
 .row>button.pick-bad:not(.primary):not(.ghost){background:linear-gradient(var(--bad),var(--bad)) 50% 52%/calc(100% - 20px) 2px no-repeat,var(--bad-bg)!important;border-color:var(--bad)!important;color:var(--muted)!important;opacity:1;animation:cs-nudge 280ms var(--ease)}
 /* motion pass: trade playback */
 .scenlive{display:flex;align-items:baseline;gap:10px;min-width:0}.scenlive .scr{font-size:22px;font-weight:600;flex:none}.scenlive>span{color:var(--muted);font-size:13px}
+/* motion pass: the streak as tally marks */
+.sfx{position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;background:color-mix(in srgb,var(--bg) 96%,transparent);animation:cs-over 2.7s linear both}
+@keyframes cs-over{0%,100%{opacity:0}7%,88%{opacity:1}}
+.cs-tally{display:block;max-width:80vw;height:auto;overflow:visible}
+.cs-tally path{fill:none;stroke:var(--ink);stroke-width:3.4;stroke-linecap:round}
+.cs-tally path.slash{stroke:var(--accent);stroke-width:3.8}
+.cs-tally path.new{stroke-dasharray:1;stroke-dashoffset:1;opacity:0;animation:cs-pen 260ms var(--ease) 480ms forwards,cs-fade 1ms linear 480ms forwards}
+.cs-tally path.slash.new{animation-duration:340ms,1ms}
+.cs-tally g.shut{transform-box:fill-box;transform-origin:center;animation:cs-shut 360ms var(--ease) 800ms}@keyframes cs-shut{40%{transform:scale(1.07)}}
+.sfx .snum{display:flex;align-items:baseline;gap:10px;margin-top:22px;color:var(--ink);font:600 60px/1 var(--f-display)}.sfx .snum small{font:600 19px var(--f-display)}
+.sfx .ssub{color:var(--muted);font-size:15px;margin-top:10px;max-width:32ch;text-wrap:balance}
+.sfx .sdays{display:flex;gap:9px;margin-top:20px}
+.sfx .sdays span{display:grid;justify-items:center;gap:4px;font:500 12px var(--f-mono);color:var(--muted)}
+.sfx .sdays i{width:22px;height:22px;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--ink) 45%,transparent)}
+.sfx .sdays .on i{background:var(--ink);border-color:var(--ink)}.sfx .sdays .miss i{border:1.5px dashed var(--muted)}
+.sfx .sdays .now i{background:var(--accent);border-color:var(--accent);animation:cs-dot 360ms var(--ease) 700ms backwards}@keyframes cs-dot{from{background:transparent;transform:scale(.8)}60%{transform:scale(1.2)}}
 </style>
 <header class="topbar"><span class="brand">Chart School</span><nav id="topnav" aria-label="Sections"></nav><span class="chip" id="streak"></span><button class="lookbtn" id="lookbtn" aria-label="Appearance: colours and dark mode" title="Colours and dark mode"></button><a class="chip sync" id="sync" href="#sync" hidden></a>
   <div class="themes" role="group" aria-label="Appearance"><button id="th-light" data-t="light">Light</button><button id="th-dark" data-t="dark">Dark</button><button id="th-auto" data-t="auto">Auto</button></div></header>
@@ -1344,11 +1321,11 @@ function drawChart(cv,bars,o={}){
     if(l.label&&q>=1){const lx=Math.max(L+2,Math.min(X(l.labAt!=null?l.labAt:l.a.i)+4,L+pw-120)),lp=l.a.p+sl*((lx-X(l.a.i))/slot);x.fillStyle=lc;x.fillText(l.label,lx,Y(lp)+(l.labBelow!=null?(l.labBelow?14:-10):(sl>0?12:-10)))}})}
   if(vis<bars.length&&!o.noFuture){x.strokeStyle=C.muted;x.setLineDash([4,4]);x.beginPath();x.moveTo(X(vis)-slot/2,T);x.lineTo(X(vis)-slot/2,T+ph);x.stroke();x.setLineDash([]);
     x.fillStyle=C.muted;x.fillText("future hidden",Math.min(X(vis)+4,L+pw-80),T+10)}
-  {const q=ease(lay(1));if(q>0)(o.hlines||[]).forEach(l=>{const lc=rc(l.c)||C.accent;x.strokeStyle=lc;x.lineWidth=l.w||2;x.setLineDash(l.dash?[6,4]:[]);x.beginPath();x.moveTo(L,Y(l.p));x.lineTo(L+pw*q,Y(l.p));x.stroke();x.setLineDash([]);
+  const tags=[];{const q=ease(lay(1));if(q>0)(o.hlines||[]).forEach(l=>{const lc=rc(l.c)||C.accent;x.strokeStyle=lc;x.lineWidth=l.w||2;x.setLineDash(l.dash?[6,4]:[]);x.beginPath();x.moveTo(L,Y(l.p));x.lineTo(L+pw*q,Y(l.p));x.stroke();x.setLineDash([]);
     })
     if(q>=1){const ls=(o.hlines||[]).filter(l=>l.label).map(l=>({l,y:Y(l.p)-9})).sort((a,b)=>a.y-b.y);const G=15;
       ls.forEach((a,k)=>{a.y=Math.max(a.y,T+7);if(k)a.y=Math.max(a.y,ls[k-1].y+G)});for(let k=ls.length-1;k>=0;k--){const lim=k<ls.length-1?ls[k+1].y-G:T+ph-7;if(ls[k].y>lim)ls[k].y=lim}
-      ls.forEach(a=>{const tw=x.measureText(a.l.label).width,lx=L+pw-tw-10;x.fillStyle=C.panel;x.fillRect(lx-4,a.y-7,tw+8,14);x.fillStyle=rc(a.l.c)||C.accent;x.fillText(a.l.label,lx,a.y)})}}
+      ls.forEach(a=>{const tw=x.measureText(a.l.label).width,lx=L+pw-tw-10;x.fillStyle=C.panel;x.fillRect(lx-4,a.y-7,tw+8,14);x.fillStyle=rc(a.l.c)||C.accent;x.fillText(a.l.label,lx,a.y);tags.push({cx:lx+tw/2,cy:a.y,tw:tw+8})})}}
   if(o.aim&&bars[o.aim.i]&&!o.aim.t){const b=bars[o.aim.i],px=X(o.aim.i),bw=Math.max(slot,6);x.fillStyle=tint("--accent",.18);x.fillRect(px-bw/2,T,bw,ph);x.strokeStyle=C.accent;x.lineWidth=1.5;x.strokeRect(px-bw/2-1,Y(b.h)-4,bw+2,Y(b.l)-Y(b.h)+8)}
   else if(o.aim&&bars[o.aim.i]){const a=o.aim,b=bars[a.i],px=X(a.i);x.fillStyle=tint("--accent",.16);x.fillRect(px-Math.max(slot,6)/2,T,Math.max(slot,6),ph);
     const py=a.t==="H"?Y(b.h)-9:Y(b.l)+9;x.beginPath();x.arc(px,py,8,0,6.283);x.strokeStyle=a.del?C.bad:C.accent;x.lineWidth=2.5;x.stroke();
@@ -1359,7 +1336,7 @@ function drawChart(cv,bars,o={}){
   if(o.box&&lay(4)>0){x.globalAlpha=lay(4);const b0=Math.max(0,o.box.from),b1=Math.min(bars.length-1,o.box.to);let bh=-Infinity,bl=Infinity;for(let i=b0;i<=b1;i++){bh=Math.max(bh,bars[i].h);bl=Math.min(bl,bars[i].l)}
     x.strokeStyle=o.box.c||C.mark;x.lineWidth=2;x.setLineDash([4,3]);const bx=X(b0)-slot/2-4,by=Y(bh)-6;x.strokeRect(bx,by,(b1-b0+1)*slot+8,Y(bl)-Y(bh)+12);x.setLineDash([]);x.globalAlpha=1}
   x.font="600 12px "+tok("--f-body");
-  const LQ=lay(5);const placed=[];if(LQ>0)(o.labels||[]).forEach(l=>{x.save();x.globalAlpha=LQ;const tw=x.measureText(l.text).width+12,th=20;const col=rc(l.c)||C.ink;let cx=X(l.i),cy=Y(l.p)+(l.below?16:-16);
+  const LQ=lay(5);const placed=tags;if(LQ>0)(o.labels||[]).forEach(l=>{x.save();x.globalAlpha=LQ;const tw=x.measureText(l.text).width+12,th=20;const col=rc(l.c)||C.ink;let cx=X(l.i),cy=Y(l.p)+(l.below?16:-16);
     cx=Math.max(L+tw/2,Math.min(L+pw-tw/2,cx));cy=Math.max(T+th/2,Math.min(T+ph-th/2,cy));
     /* labels close together: stack them instead of overlapping, with a thin line back to the point */
     const hit=(a,b2)=>Math.abs(a-b2.cx)<(tw+b2.tw)/2+2;const clash=yy=>placed.some(q=>hit(cx,q)&&Math.abs(yy-q.cy)<th+2);
@@ -2493,7 +2470,7 @@ function unlockLesson(id){CARDS.filter(c=>c.lesson===id).forEach(c=>{if(!state.c
 function grade(id,ok){const c=state.cards[id]||{box:0};c.box=ok?Math.min(c.box+1,INTERVALS.length-1):0;c.due=addDays(today(),ok?INTERVALS[c.box]:1);c.r=Date.now();state.cards[id]=c}
 function dueCards(){const t=today();return CARDS.filter(c=>state.cards[c.id]&&state.cards[c.id].due<=t)}
 function mastery(lid){const cs=CARDS.filter(c=>c.lesson===lid);if(!cs.length)return 0;return cs.reduce((s,c)=>s+(state.cards[c.id]?Math.min(state.cards[c.id].box,3)/3:0),0)/cs.length}
-function bumpStreak(){const t=today();const s=state.streak;if(s.last===t)return;const gr=csGraceOK(s,t);if(gr)s.g=csWeek(t);s.n=(s.last===addDays(t,-1)||gr)?s.n+1:1;s.last=t;setTimeout(()=>streakFx(s.n),350)}
+function bumpStreak(){const t=today();const s=state.streak;if(s.last===t)return;const gr=csGraceOK(s,t);if(gr)s.g=csWeek(t);s.n=(s.last===addDays(t,-1)||gr)?s.n+1:1;s.last=t;setTimeout(()=>streakFx(s.n,gr),350)}
 function streakNow(){const s=state.streak;if(!s.last)return 0;return(s.last===today()||s.last===addDays(today(),-1)||csGraceOK(s,today()))?s.n:0}
 
 /* ---------- final test: full analysis on hypothetical charts ---------- */
@@ -3766,24 +3743,29 @@ function sfxPlay(kind){try{const c=sfxCtx;
   else if(kind==="streakup"){note(392,0,.14,"triangle",.5);note(523.25,.07,.14,"triangle",.5);[659.25,783.99,1046.5].forEach((f,i)=>note(f,.6+i*.08,.4,"triangle",.6));note(1318.5,.84,.7,"sine",.35)}}catch(e){}}
 /* any answered question counts toward the day's streak: a lesson, review, test or live-chart practice, even if you stop before the end */
 function dayPractised(){const td=today();if(!state.dayQ||state.dayQ.d!==td)state.dayQ={d:td,n:0};state.dayQ.n++;const was=state.streak.last;bumpStreak();if(was!==state.streak.last){save();paintStreak()}}
-/* ---------- streak-up animation: flame pops in, the day number rolls up, embers rise, then the flame flies into the streak chip.
-   It never blocks a tap (pointer-events:none) so it can play in the middle of a question. ---------- */
-function streakFx(n){try{const old=document.querySelector(".sfx");if(old)old.remove();
-  sfx("streakup");
-  const t=today(),wk=["S","M","T","W","T","F","S"],dots=[];
-  for(let k=-6;k<=0;k++){const ds=addDays(t,k);const d=new Date(ds+"T12:00");dots.push(h("span",{class:(n+k>0?"on":"")+(k===0?" now":"")},h("i",{}),wk[d.getDay()]))}
-  const mile={3:"3 in a row. It's becoming a habit.",7:"A full week! 🏆",14:"Two weeks strong.",30:"A whole month. Respect.",50:"50 days. Real discipline.",100:"100 days. Master trader habits."};
-  const sub=n===1?"Streak started. Come back tomorrow to grow it.":(mile[n]||"Practice again tomorrow to keep it going.");
-  const fl=h("div",{class:"sfl"},h("div",{class:"sglow"}),h("div",{class:"sring"}),h("i",{},"🔥"));
-  for(let k=0;k<16;k++){const a=(R()*140-70)*Math.PI/180,r=90+R()*90;fl.append(h("span",{class:"sem",style:`--x:${Math.round(Math.sin(a)*r)}px;--y:${Math.round(-Math.cos(a)*r-40)}px;--d:${(.2+R()*.5).toFixed(2)}s`}))}
-  const ov=h("div",{class:"sfx",role:"status","aria-live":"polite","aria-label":n+" day streak"},fl,
-    h("div",{class:"snum"},h("b",{class:"old"},String(Math.max(0,n-1))),h("b",{class:"new"},String(n))),
-    h("div",{class:"slab"},"day streak!"),h("div",{class:"ssub"},sub),h("div",{class:"sdays"},...dots));
-  document.body.append(ov);
+/* ---------- streak-up moment: today's tally mark is drawn, every fifth one slashes the bundle shut, then the chip in the header updates.
+   Tap anywhere to skip it. grace = yesterday was missed and the weekly grace day held the streak. ---------- */
+function csTally(n){const all=Math.ceil(n/5),show=Math.min(all,10),cols=Math.min(show,5),rows=Math.ceil(show/5),from=(all-show)*5;
+  const v=csEl("svg",{class:"cs-tally",viewBox:"0 0 "+(cols*62-6)+" "+(rows*66-6),"aria-hidden":"true"});v.style.width=Math.min(290,cols*96)+"px";
+  for(let k=0;k<show;k++){const g=csEl("g",{},v),x=(k%5)*62+8,y=Math.floor(k/5)*66;
+    for(let i=0;i<5&&from+k*5+i<n;i++){const last=from+k*5+i===n-1;
+      csEl("path",{d:i<4?`M${x+i*11} ${y+6}l1 48`:`M${x-7} ${y+45}l48 -30`,pathLength:"1",class:(i===4?"slash":"")+(last?" new":"")},g);if(last&&i===4)g.setAttribute("class","shut")}}
+  return v}
+/* which day this week was the missed one? The day isn't saved, so only mark it when the journal leaves exactly one candidate */
+function csMissed(n,grace){const t=today();if(grace)return addDays(t,-1);if(state.streak.g!==csWeek(t))return null;const has=new Set((state.jr||[]).map(e=>e.d));
+  const c=[];for(let k=2;k<=6&&k<=n;k++){const d=addDays(t,-k);if(!has.has(d))c.push(d)}return c.length===1?c[0]:null}
+function streakFx(n,grace){try{const old=document.querySelector(".sfx");if(old)old.remove();sfx("streakup");
+  const t=today(),wk=["S","M","T","W","T","F","S"],dots=[],miss=csMissed(n,grace);let left=n;
+  for(let k=0;k<7;k++){const ds=addDays(t,-k),m=ds===miss,on=!m&&left>0;if(on)left--;dots.unshift(h("span",{class:(on?"on":m?"miss":"")+(k===0?" now":"")},h("i",{}),wk[new Date(ds+"T12:00").getDay()]))}
+  const mile={3:"3 in a row. It's becoming a habit.",7:"A full week.",14:"Two weeks strong.",30:"A whole month. Respect.",50:"50 days. Real discipline.",100:"100 days. Master trader habits."};
+  const sub=grace?"You missed yesterday. Your weekly grace day kept the streak.":n===1?"First mark on the page. Come back tomorrow for the next one.":mile[n]||(n%5===0?"Five more days. Bundle closed.":"Practise again tomorrow to keep it going.");
+  const num=h("b",{});csRoll(num,String(n-1).padStart(String(n).length,"0"));
+  const ov=h("div",{class:"sfx",role:"status","aria-live":"polite","aria-label":n+" day streak. "+sub,on:{click:()=>ov.remove()}},csTally(n),
+    h("div",{class:"snum"},num,h("small",{},"day streak")),h("div",{class:"ssub"},sub),h("div",{class:"sdays"},...dots));
+  document.body.append(ov);setTimeout(()=>csRoll(num,n),480);
   const chip=document.getElementById("streak");
-  if(chip&&chip.offsetParent){const c=chip.getBoundingClientRect(),f=fl.getBoundingClientRect();fl.style.setProperty("--fx",Math.round(c.left+c.width/2-(f.left+f.width/2))+"px");fl.style.setProperty("--fy",Math.round(c.top+c.height/2-(f.top+f.height/2))+"px")}
-  setTimeout(()=>{if(chip){paintStreak();chip.classList.remove("sbump");void chip.offsetWidth;chip.classList.add("sbump")}},2900);
-  setTimeout(()=>ov.remove(),3700)}catch(e){}}
+  setTimeout(()=>{if(chip){paintStreak();chip.classList.remove("sbump");void chip.offsetWidth;chip.classList.add("sbump")}},2050);
+  setTimeout(()=>ov.remove(),2700)}catch(e){}}
 function pop(ok){dayPractised();sfx(ok?"right":"wrong");const p=h("div",{class:"pop "+(ok?"ok":"no")},ok?"✓":"•");document.body.append(p);setTimeout(()=>p.remove(),700)}
 
 document.addEventListener("keydown",e=>{if(!SESSION)return;if(e.target.tagName==="TEXTAREA"&&e.key!=="Enter")return;if(e.target.tagName==="INPUT")return;
