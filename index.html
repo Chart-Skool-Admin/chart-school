@@ -3603,7 +3603,10 @@ function throwbacks(lid,steps,n){const have=new Set(steps.filter(s=>s.card).map(
 function shuffleTail(a,from){const t=shuffle(a.slice(from));a.splice(from,t.length,...t)}
 
 function startSession(kind,lid){holdHistory();CAL_RUN={sure:[0,0],think:[0,0],guess:[0,0]};SESSION=buildSession(kind,lid);document.body.classList.add("focus");renderStep()}
-function exitSession(){SESSION=null;document.body.classList.remove("focus");live.clear();save();location.hash="home";route()}
+/* count a session once: a journal page and its study time, whether it was finished or left early */
+function countSession(S){if(S.counted)return;S.counted=true;const mins=Math.max(1,Math.round((Date.now()-S.start)/60000));csJournalAdd(S,mins);
+  state.mins=state.mins||{};const lv=S.lesson?(LESSONS.find(x=>x.id===S.lesson)||{}).lv||1:curLevel();state.mins[lv]=(state.mins[lv]||0)+mins}
+function exitSession(){if(SESSION&&SESSION.asked)countSession(SESSION);SESSION=null;document.body.classList.remove("focus");live.clear();save();location.hash="home";route()}
 
 /* ---------- phone: make every screen fit without scrolling ----------
    After a screen changes, shrink its charts and diagrams (never below a readable size)
@@ -3693,7 +3696,7 @@ function renderStep(){STEP_AT=Date.now();try{document.activeElement&&document.ac
   else if(T==="lessonDone"){sfx("lesson");const L=LESSONS.find(x=>x.id===st.lesson);const first=!state.done[L.id];state.done[L.id]=true;delete state.pos[L.id];unlockLesson(L.id);lvlCheck();save();
     card.classList.add("hook");card.append(h("div",{class:"eyebrow"},"Lesson "+L.n+" complete"),h("h2",{class:"hero"},L.t+": done"),
       h("p",{class:"lead"},first?"Its questions now join your review deck. They'll come back tomorrow, then in 3 days, a week, two weeks and a month.":"Nice refresher."),nextBtn("Continue",go));pop(true)}
-  else if(T==="summary"){setTimeout(()=>sfx("session"),150);bumpStreak();const mins=Math.max(1,Math.round((Date.now()-S_.start)/60000));if(!S_.counted){S_.counted=true;csJournalAdd(S_,mins);state.mins=state.mins||{};const lv=S_.lesson?(LESSONS.find(x=>x.id===S_.lesson)||{}).lv||1:curLevel();state.mins[lv]=(state.mins[lv]||0)+mins}save();const due=CARDS.filter(c=>state.cards[c.id]&&state.cards[c.id].due===addDays(today(),1)).length;
+  else if(T==="summary"){setTimeout(()=>sfx("session"),150);bumpStreak();const mins=Math.max(1,Math.round((Date.now()-S_.start)/60000));countSession(S_);save();const due=CARDS.filter(c=>state.cards[c.id]&&state.cards[c.id].due===addDays(today(),1)).length;
     if(st.gate){const G=st.gate;card.classList.add("hook");card.append(h("div",{class:"eyebrow"},"Practice done · "+S_.right+" of "+S_.asked+" right"),h("h2",{class:"hero"},"Now the Level "+st.lv+" test"),
       h("p",{class:"lead"},"20 questions, pass with 17. Take your time. If you'd rather do it fresh later, it waits for you on Today."),calLine(),
       nextBtn("Start the test ▶",()=>{SESSION=null;document.body.classList.remove("focus");live.clear();save();location.hash=G;route()}),

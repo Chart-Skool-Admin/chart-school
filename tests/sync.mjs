@@ -62,6 +62,15 @@ const tests = {
     ok(C.saves === n, "two open devices settle down instead of saving back and forth");
     const sort = o => o && typeof o === "object" && !Array.isArray(o) ? Object.fromEntries(Object.keys(o).sort().map(k => [k, sort(o[k])])) : o;
     const a = await saved(m), b = await saved(f); ok(["study", "kst", "calib", "scen", "rp", "done"].every(k => JSON.stringify(sort(a[k])) === JSON.stringify(sort(b[k]))), "both devices end up the same"); },
+  async "Leaving a session early keeps a journal page"() { const p = await device({ t: now, done: {}, cards: {}, best: {} });
+    const leave = async how => { how === "Escape" ? await p.keyboard.press("Escape") : await p.locator(".sbar button", { hasText: "Exit" }).dispatchEvent("click"); await p.waitForTimeout(300); };
+    await p.goto(base + "#l1"); await p.waitForTimeout(700); await leave("Exit");
+    ok(!((await saved(p)).jr || []).length, "no page when nothing was answered");
+    for (const how of ["Exit", "Escape"]) { const before = ((await saved(p)).jr || []).length; await p.goto(base + "#home"); await p.goto(base + "#l1"); await p.waitForTimeout(500);
+      for (let i = 0; i < 30 && !(await p.locator(".step .opts .pick-good, .step .opts .pick-bad").count()); i++) { const o = p.locator(".step .opts button:not([disabled])").first(), n = p.locator(".step button.primary:visible").last();
+        if (await o.count() && await o.isVisible()) await o.dispatchEvent("click"); else if (await n.count()) await n.dispatchEvent("click"); await p.waitForTimeout(320); }
+      await p.waitForTimeout(400); await leave(how); const s = await saved(p), e = (s.jr || []).at(-1) || {};
+      ok((s.jr || []).length === before + 1 && e.a >= 1 && e.l === 1, how + ": one page with the answers given"); ok((s.mins || {})[1] >= 1, how + ": study time counted"); } },
 };
 const only = process.argv[2];
 for (const [name, run] of Object.entries(tests)) { if (only && !name.includes(only)) continue; console.log(name); try { await run(); } catch (e) { ok(false, "stopped: " + e.message.split("\n")[0]); } }
