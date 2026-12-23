@@ -173,7 +173,6 @@ a{color:var(--accent)}
   nav.rail .sep{display:none}
   canvas.chart{height:260px}
 }
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 /* home: compact level path */
 .plan.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
 .herorow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:12px}.herorow .row{margin:0;align-items:center}
@@ -229,7 +228,7 @@ a{color:var(--accent)}
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes boxIn{from{opacity:0;transform:scale(.85) translateY(20px)}to{opacity:1;transform:none}}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
-.celebrate.still *{animation:none!important}
+
 /* ---------- streak-up animation: plays once each day the streak grows ---------- */
 .sfx{position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;background:radial-gradient(circle at 50% 42%,rgba(255,140,40,.38),rgba(16,11,7,.88) 62%);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);animation:sfxBg 3.6s ease-in-out both}
 .sfx .sfl{position:relative;width:150px;height:150px;display:flex;align-items:center;justify-content:center;animation:sfxFly 3.6s cubic-bezier(.5,0,.3,1) both}
@@ -261,7 +260,7 @@ a{color:var(--accent)}
 @keyframes sfxDot{from{transform:scale(0)}to{transform:scale(1)}}
 @keyframes sfxFly{0%,72%{transform:none;opacity:1}100%{transform:translate(var(--fx,0),var(--fy,-40vh)) scale(.15);opacity:.2}}
 @keyframes sfxChip{0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1)}}
-.sfx.still,.sfx.still *{animation:none!important}.sfx.still{animation:sfxBg 2.2s ease both!important}
+
 .rankbar{display:flex;align-items:center;gap:10px;width:100%;padding:9px 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-size:14px;text-align:left;cursor:pointer}
 .rankbar .rk{font-weight:700;margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rankbar .rc{font-family:var(--f-mono);font-size:12px;color:var(--muted);white-space:nowrap}.rankbar .rgo{color:var(--muted);font-size:18px}
 @media (hover:hover){.rankbar:hover{border-color:var(--accent)}}
@@ -546,7 +545,7 @@ button.indrow{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-it
 .ctitem{display:grid;grid-template-columns:30px 1fr;gap:8px;align-items:start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;animation:ctIn .45s cubic-bezier(.2,1.3,.4,1) both;animation-delay:calc(.5s + var(--k)*.15s)}
 .ctitem .ii{font-size:18px;text-align:center}.ctitem b{display:block;font-size:14px}.ctitem span span{font-size:12px;color:var(--muted);line-height:1.35}
 @keyframes ctIn{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:none}}
-.celebrate.still .ctitem{animation:none}
+
 button.ctgo{margin-top:8px;width:100%}
 .mcicon.mcfx{font-family:var(--f-mono);font-style:italic;font-weight:600}
 /* computer screens: question chart on the left, answers on the right, so a question fits without scrolling */
@@ -572,7 +571,6 @@ html:not(.is-phone) .split .sside>div:not([class]):not([hidden]){display:flex;fl
 .recall button{margin-left:auto}.optsin>*{animation:optIn .32s ease-out both}.optsin>*:nth-child(2){animation-delay:.06s}.optsin>*:nth-child(3){animation-delay:.12s}.optsin>*:nth-child(4){animation-delay:.18s}
 @keyframes rcIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}@keyframes rcPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}@keyframes optIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 html.is-phone .recall{padding:10px 12px;gap:10px}html.is-phone .recall button{width:100%;margin-left:0}
-@media (prefers-reduced-motion: reduce){.recall,.recall .rcbrain,.optsin>*{animation:none}}
 
 /* ==================== 2026-11 redesign: "Night desk" ====================
    Calm trading-terminal look: deep ink background, glass panels, one violet accent.
@@ -703,7 +701,6 @@ button.pick-good{animation:goodPop .35s}
 .shell>*{animation:riseIn .45s cubic-bezier(.2,.8,.2,1) both}.shell>*:nth-child(2){animation-delay:.04s}.shell>*:nth-child(3){animation-delay:.08s}.shell>*:nth-child(4){animation-delay:.12s}.shell>*:nth-child(5){animation-delay:.16s}
 .step{animation:riseIn .35s cubic-bezier(.2,.8,.2,1) both}
 @keyframes riseIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion: reduce){.shell>*,.step,#start,.lnode.next .nring,button.pick-bad,button.pick-good{animation:none!important}}
 
 /* colour themes taken from Sanzo Wada's A Dictionary of Color Combinations: each pairs a deep base with one accent. Green/red stay for the market. */
 :root[data-pal="persimmon"]{--accent:#c15315;--accent-ink:#ffffff;--grad:linear-gradient(135deg,#ec8b55 0%,#e6661e 55%,#9a5031 100%);--grad-soft:linear-gradient(135deg,#e6661e22,#0c28540d);--glow:0 12px 32px -12px #e6661ea6;--zone:#e6661e24;--bg:#e8e4dc;--panel2:#f8f6f0;--line:#d6d4d1}
@@ -760,7 +757,6 @@ html.is-desktop .lookov{align-items:center}
 .tile.weak .wbar{display:block;width:100%;height:4px;border-radius:4px;background:color-mix(in srgb,var(--ink) 10%,transparent);margin-top:5px;overflow:hidden}.tile.weak .wbar i{display:block;height:100%;background:var(--grad);border-radius:4px}
 .tile.weak span:not(.wbar){white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 html.is-phone .goalring,html.is-phone .goalring svg{width:56px;height:56px}html.is-phone .goalring .gtx b{font-size:16px}html.is-phone .herogrid{gap:12px}
-@media (prefers-reduced-motion: reduce){.looksheet,.lookov{animation:none}}
 
 /* phone: keep Today on one screen with the new ring */
 html.is-phone .brand{white-space:nowrap;font-size:16px!important}
@@ -853,7 +849,6 @@ html.is-phone .door{display:grid;grid-template-columns:28px 1fr;column-gap:8px;a
 .today.real::after{background:var(--herochart) right bottom/100% 100% no-repeat;opacity:.5;height:150px;width:min(58%,520px);mask-image:linear-gradient(90deg,transparent,#000 35%);-webkit-mask-image:linear-gradient(90deg,transparent,#000 35%)}
 .today.real::before{content:var(--herocap);position:absolute;right:14px;bottom:6px;z-index:0;font:500 10.5px var(--f-mono);color:var(--muted);opacity:.75;pointer-events:none}
 html.is-phone .today.real::after{height:70px;width:45%;opacity:.25}html.is-phone .today.real::before{display:none}
-@media (prefers-reduced-motion:reduce){.mkcard,.mktswap,.mkpick{transition:none}}
 /* last resort on short phones: tiles lose their sub-line, lesson nodes tighten */
 #app.hfit4 .quick .tile>span{display:none}#app.hfit4 .quick .tile{padding-top:8px;padding-bottom:8px}#app.hfit4 .lnode{padding-top:2px;padding-bottom:2px}
 /* ===== v3 "Chart desk" (2026-11-27): flat, quiet surfaces so the charts carry the colour.
@@ -914,10 +909,9 @@ html.is-phone .looksheet .mkt button,html.is-phone .lookmode button,html.is-phon
 html.is-phone .backup a{display:inline-flex;align-items:center}
 html.is-phone .looksheet .row a.tvbtn{min-height:44px;display:inline-flex;align-items:center}
 html.is-phone .topbar .lookbtn,html.is-phone .topbar #sync{position:relative}html.is-phone .topbar .lookbtn::after,html.is-phone .topbar #sync::after{content:"";position:absolute;inset:-7px}
-@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 /* ===== v4 "Trading journal" (2026-12-16): graph paper, ink and stamps.
    Paper and ink stay the same in every theme; a colour theme only changes the accent ink.
-   Motion: ease-out, under 300ms for controls, transform/opacity only, reduced-motion respected. ===== */
+   Motion: ease-out, under 300ms for controls, transform/opacity only. Always on: Patrik asked for no reduced-motion rule (2026-12-23). ===== */
 :root:root:root:root:root{
   --bg:#e9f0e6;--panel:#f8fbf6;--panel2:#eef4eb;--ink:#17201a;--muted:#536157;--line:#c6d6c2;--paperline:#d3e1cf;
   --accent:#c8442a;--accent2:#2a4a7a;--accent-ink:#ffffff;--up:#2e6a4c;--down:#c8442a;
@@ -1096,8 +1090,6 @@ button.opt.pick-bad{animation:cs-nudge 280ms var(--ease)!important}
 .cs-timer.low{animation:cs-blink 1s steps(2) infinite}@keyframes cs-blink{50%{opacity:.4}}
 .cs-reveal{font-family:var(--f-display);font-size:20px;color:var(--pen);margin:8px 0 2px;animation:cs-rise 300ms var(--ease) both}
 html.is-phone .cs-skill{height:110px}
-@media (prefers-reduced-motion:reduce){#app>*,.step>*,.opts>button.opt,.cs-page,.fb{animation:cs-fade 150ms ease both!important}
-  .cs-ink{animation:none;stroke-dashoffset:0}.celebrate .cicon{animation:cs-fade 150ms ease both!important}button.opt.pick-bad{animation:none!important}}
 
 /* phone: keep Today on one screen */
 html.is-phone .eyebrow{letter-spacing:.05em!important;font-size:10.5px!important}
@@ -1152,7 +1144,6 @@ button.opt:disabled:not(.pick-good):not(.pick-bad):not(.picked){opacity:.45;tran
 /* the short answer buttons under charts answer back too */
 .row>button.pick-good:not(.primary):not(.ghost){background:var(--good-bg)!important;border-color:var(--good)!important;color:var(--good)!important;font-weight:600;opacity:1}
 .row>button.pick-bad:not(.primary):not(.ghost){background:linear-gradient(var(--bad),var(--bad)) 50% 52%/calc(100% - 20px) 2px no-repeat,var(--bad-bg)!important;border-color:var(--bad)!important;color:var(--muted)!important;opacity:1;animation:cs-nudge 280ms var(--ease)}
-@media (prefers-reduced-motion:reduce){.cs-col,button.opt:disabled{transition:none!important}.cs-tick path{animation:none;stroke-dashoffset:0}button.opt.pick-bad .w,.row>button.pick-bad{animation:none!important}button.opt.pick-good.late{transition:none}}
 /* motion pass: trade playback */
 .scenlive{display:flex;align-items:baseline;gap:10px;min-width:0}.scenlive .scr{font-size:22px;font-weight:600;flex:none}.scenlive>span{color:var(--muted);font-size:13px}
 </style>
@@ -1408,7 +1399,7 @@ function mountChart(cv,getArgs,anim){cv._args=getArgs;let p=1,nLab=-1,pc=.32;con
     const nl=((o&&o.labels)||[]).length;if(nLab===0&&nl>0&&p>=1&&draw.play){nLab=nl;draw.play(.32);return}nLab=nl;
     drawChart(cv,b,p<1?Object.assign({},o,{__p:p,__pc:pc}):o)};draw._cv=cv;live.add(draw);const ro=new ResizeObserver(()=>{if(!cv.isConnected){ro.disconnect();live.delete(draw);return}draw()});ro.observe(cv);
   /* anim: replay the chart being "taught": candles build, then the answer marks draw themselves in order */
-  draw.play=(from)=>{from=from||0;{const o=getArgs()[1]||{};pc=!from&&!["labels","marks","hlines","tlines","zones","ovl"].some(k=>(o[k]||[]).length)&&!o.osc&&!o.span?.8:.32}if(matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches){p=1;draw();return}const t0=performance.now(),D=(anim&&anim.ms||2200)*(1-from);p=from;
+  draw.play=(from)=>{from=from||0;{const o=getArgs()[1]||{};pc=!from&&!["labels","marks","hlines","tlines","zones","ovl"].some(k=>(o[k]||[]).length)&&!o.osc&&!o.span?.8:.32}const t0=performance.now(),D=(anim&&anim.ms||2200)*(1-from);p=from;
     const tick=now=>{if(!cv.isConnected){p=1;return}p=Math.max(from,Math.min(1,from+(now-t0)/D*(1-from)));draw();if(p<1)requestAnimationFrame(tick)};requestAnimationFrame(tick)};
   if(anim)draw.play();else if(!cv.classList||!cv.classList.contains("chart"))draw();else{anim={ms:1900};draw.play()}return draw}
 /* "Show me why": after a wrong chart answer, open the same chart big, with its answer lines and the explanation */
@@ -3246,15 +3237,15 @@ function scenarioRound(el,done){const myst=CS_MYST;CS_MYST=false;const g=scPick(
     let last=-1,t0=0,lastN=-1;const TW=520;
     const say=n=>{const j=i0+n,c=b[j].c;let near=false;if(dir){const r=dir*(c-e)/risk;near=r<-.6||r>SC.tgtR-.6;csRoll(liveN,fmtR(r));liveT.textContent=near?(r<0?"close to your stop":"close to your target"):`candle ${n} of ${b.length-1-i0}`;liveEl.className="scenlive "+(r>=0?"up":"dn")}
       else{const pc=(c-e)/e*100;csRoll(liveN,`${pc>=0?"+":"−"}${Math.abs(pc).toFixed(1)}%`);liveT.textContent=`since the box · candle ${n} of ${b.length-1-i0}`;liveEl.className="scenlive"}return near};
-    let near=false;const rm=matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let near=false;
     const frame=now=>{if(!cv.isConnected||skip)return;if(!t0)t0=now;const dt=last<0?0:Math.min(64,now-last);last=now;
-      if(tw<1){tw=rm?1:Math.min(1,(now-t0)/TW)}else{pos=Math.min(end+1,pos+dt/1000*(rm?40:near?2.4:4.2))}
+      if(tw<1){tw=Math.min(1,(now-t0)/TW)}else{pos=Math.min(end+1,pos+dt/1000*(near?2.4:4.2))}
       const n=Math.floor(pos)-1-i0;if(n>lastN&&n>0){lastN=n;near=say(n)}dr();
       if(pos<end+1)tm=requestAnimationFrame(frame);else setTimeout(()=>{if(!skip){skip=true;wrap.remove();finish()}},450)};tm=requestAnimationFrame(frame);
     function finish(){tw=1;fin=true;
       /* the result is stamped on the chart, then what came after the trade closed is pencilled in lightly */
       const won=tr&&tr.r>0;const st={text:!tr?"SAT OUT 0R":(tr.how==="target"?"TARGET ":tr.how==="stop"?"STOPPED ":"TIME UP ")+fmtR(tr.r),c:!tr?"--muted":won?"--good":"--bad",t:1};stamp=st;dimFrom=dir?end+1:null;
-      if(rm)pos=b.length;else{const from=pos;let z=0;const f2=now=>{if(!cv.isConnected)return;if(!z)z=now;const d=Math.max(0,now-z);st.t=Math.min(1,.01+d/420);const q=Math.max(0,Math.min(1,(d-380)/700));pos=from+(b.length-from)*q;dr();if(q<1)requestAnimationFrame(f2)};st.t=.01;requestAnimationFrame(f2)}dr();
+      {const from=pos;let z=0;const f2=now=>{if(!cv.isConnected)return;if(!z)z=now;const d=Math.max(0,now-z);st.t=Math.min(1,.01+d/420);const q=Math.max(0,Math.min(1,(d-380)/700));pos=from+(b.length-from)*q;dr();if(q<1)requestAnimationFrame(f2)};st.t=.01;requestAnimationFrame(f2)}dr();
       const ok=k===best||mine>0;const how=r=>r.how==="target"?"hit the target, "+fmtR(r.r):r.how==="stop"?"stopped out, −1R":"ran out of time at "+fmtR(r.r);const wh=r=>r.how==="target"?"hit the target, "+fmtR(r.r):r.how==="stop"?"been stopped out, −1R":"run out of time at "+fmtR(r.r);
       const cd=scCandle(b,i0);cdl=cd;dr();const study=(!ok||!pr.ok)?scStudy(k,rd,pr,cd,ok):[];scPinSave(study);
       state.scen=state.scen||{n:0,r:0,good:0};const sc=state.scen;sc.n++;sc.r=+(sc.r+mine).toFixed(2);if(pr.ok)sc.good++;save();
@@ -3263,7 +3254,7 @@ function scenarioRound(el,done){const myst=CS_MYST;CS_MYST=false;const g=scPick(
       fb(f,ok?"good":"bad",`<b>${k==="aside"?"You stood aside: 0R.":"You "+(k==="buy"?"bought":"sold")+": "+how(k==="buy"?L:S)+"."}</b> `+
         (k!=="buy"?"Buying would have "+wh(L)+". ":"")+(k!=="sell"?"Selling would have "+wh(S)+". ":"")+
         `<br>Before the box: ${rd.text}. ${pr.t}${cdTxt}${stTxt}<br><span class="scstat">One trade proves nothing; good process wins over many. Your scenarios: ${sc.n} played, ${fmtR(sc.r)} total, ${sc.good} with good process.</span>`+(myst&&g.meta?`<div class="cs-reveal">It was ${String(g.meta.sym).replace(/[^A-Za-z0-9.\-]/g,"")}, ${g.meta.iv==="D"?"daily":"4-hour"}, ${new Date(g.meta.t).toLocaleDateString("en-GB",{month:"long",year:"numeric"})}</div>`:"")+(g.meta&&!myst?rwTag(g):""));
-      requestAnimationFrame(()=>{if(f.isConnected&&f.getBoundingClientRect().top>innerHeight*.75)f.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"})});
+      requestAnimationFrame(()=>{if(f.isConnected&&f.getBoundingClientRect().top>innerHeight*.75)f.scrollIntoView({behavior:"smooth",block:"start"})});
       done(ok)}}}
 ROUNDS.wwyd=(el,d)=>scenarioRound(el,d);
 
@@ -3778,22 +3769,22 @@ function dayPractised(){const td=today();if(!state.dayQ||state.dayQ.d!==td)state
 /* ---------- streak-up animation: flame pops in, the day number rolls up, embers rise, then the flame flies into the streak chip.
    It never blocks a tap (pointer-events:none) so it can play in the middle of a question. ---------- */
 function streakFx(n){try{const old=document.querySelector(".sfx");if(old)old.remove();
-  const still=matchMedia("(prefers-reduced-motion: reduce)").matches;sfx("streakup");
+  sfx("streakup");
   const t=today(),wk=["S","M","T","W","T","F","S"],dots=[];
   for(let k=-6;k<=0;k++){const ds=addDays(t,k);const d=new Date(ds+"T12:00");dots.push(h("span",{class:(n+k>0?"on":"")+(k===0?" now":"")},h("i",{}),wk[d.getDay()]))}
   const mile={3:"3 in a row. It's becoming a habit.",7:"A full week! 🏆",14:"Two weeks strong.",30:"A whole month. Respect.",50:"50 days. Real discipline.",100:"100 days. Master trader habits."};
   const sub=n===1?"Streak started. Come back tomorrow to grow it.":(mile[n]||"Practice again tomorrow to keep it going.");
   const fl=h("div",{class:"sfl"},h("div",{class:"sglow"}),h("div",{class:"sring"}),h("i",{},"🔥"));
-  if(!still)for(let k=0;k<16;k++){const a=(R()*140-70)*Math.PI/180,r=90+R()*90;fl.append(h("span",{class:"sem",style:`--x:${Math.round(Math.sin(a)*r)}px;--y:${Math.round(-Math.cos(a)*r-40)}px;--d:${(.2+R()*.5).toFixed(2)}s`}))}
-  const ov=h("div",{class:"sfx"+(still?" still":""),role:"status","aria-live":"polite","aria-label":n+" day streak"},fl,
+  for(let k=0;k<16;k++){const a=(R()*140-70)*Math.PI/180,r=90+R()*90;fl.append(h("span",{class:"sem",style:`--x:${Math.round(Math.sin(a)*r)}px;--y:${Math.round(-Math.cos(a)*r-40)}px;--d:${(.2+R()*.5).toFixed(2)}s`}))}
+  const ov=h("div",{class:"sfx",role:"status","aria-live":"polite","aria-label":n+" day streak"},fl,
     h("div",{class:"snum"},h("b",{class:"old"},String(Math.max(0,n-1))),h("b",{class:"new"},String(n))),
     h("div",{class:"slab"},"day streak!"),h("div",{class:"ssub"},sub),h("div",{class:"sdays"},...dots));
   document.body.append(ov);
   const chip=document.getElementById("streak");
   if(chip&&chip.offsetParent){const c=chip.getBoundingClientRect(),f=fl.getBoundingClientRect();fl.style.setProperty("--fx",Math.round(c.left+c.width/2-(f.left+f.width/2))+"px");fl.style.setProperty("--fy",Math.round(c.top+c.height/2-(f.top+f.height/2))+"px")}
-  setTimeout(()=>{if(chip){paintStreak();chip.classList.remove("sbump");void chip.offsetWidth;chip.classList.add("sbump")}},still?300:2900);
-  setTimeout(()=>ov.remove(),still?2300:3700)}catch(e){}}
-function pop(ok){dayPractised();sfx(ok?"right":"wrong");if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;const p=h("div",{class:"pop "+(ok?"ok":"no")},ok?"✓":"•");document.body.append(p);setTimeout(()=>p.remove(),700)}
+  setTimeout(()=>{if(chip){paintStreak();chip.classList.remove("sbump");void chip.offsetWidth;chip.classList.add("sbump")}},2900);
+  setTimeout(()=>ov.remove(),3700)}catch(e){}}
+function pop(ok){dayPractised();sfx(ok?"right":"wrong");const p=h("div",{class:"pop "+(ok?"ok":"no")},ok?"✓":"•");document.body.append(p);setTimeout(()=>p.remove(),700)}
 
 document.addEventListener("keydown",e=>{if(!SESSION)return;if(e.target.tagName==="TEXTAREA"&&e.key!=="Enter")return;if(e.target.tagName==="INPUT")return;
   if(e.key==="Enter"&&!(e.target.tagName==="TEXTAREA"&&e.shiftKey)){const b=document.getElementById("next");if(b&&!b.closest("[hidden]")&&!b.disabled){e.preventDefault();b.click()}return}
@@ -3842,7 +3833,7 @@ function levelPath(next){const lv=curLevel();if(HOME_LV==null||HOME_LV>PROGRAM.l
       g.append(h("button",Object.assign({class:"lnode bonus"+(d?" done":""),title:can?L.t:"Opens when you pass the Level "+n+" test",on:{click:()=>d?memSheet(L):startSession("lesson",L.id)}},can?{}:{disabled:""}),
         nodeRing(d?Math.max(p,.08):0,can?"＋":"🔒",p>=1?"full":""),p>=1?h("span",{class:"lstar","aria-label":"100%"},"⭐"):null,h("span",{class:"lt"},L.t.replace(/^Bonus: (.)/,(m,c)=>c.toUpperCase())),h("span",{class:"ls"},d&&p>=.05?Math.round(p*100)+"%":d?"✓":"Bonus")))});
     panel.append(g);requestAnimationFrame(()=>csTrend(g));
-    if(dir&&!matchMedia("(prefers-reduced-motion: reduce)").matches){panel.classList.remove("slide-l","slide-r");void panel.offsetWidth;panel.classList.add(dir>0?"slide-l":"slide-r")}}
+    if(dir){panel.classList.remove("slide-l","slide-r");void panel.offsetWidth;panel.classList.add(dir>0?"slide-l":"slide-r")}}
   /* swipe between levels */
   let sx=null,sy=0;panel.addEventListener("touchstart",e=>{const t=e.touches[0];sx=t.clientX;sy=t.clientY},{passive:true});
   panel.addEventListener("touchend",e=>{if(sx==null)return;const t=e.changedTouches[0];const dx=t.clientX-sx,dy=t.clientY-sy;sx=null;
@@ -3852,7 +3843,6 @@ function levelPath(next){const lv=curLevel();if(HOME_LV==null||HOME_LV>PROGRAM.l
    Patrik stopped when it felt repetitive, so every day now opens with a different kind of page,
    each session leaves a dated page in "My journal", and one missed day a week doesn't break the streak. */
 let CS_MYST=false;
-const csStill=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
 const csNS="http://www.w3.org/2000/svg";
 function csEl(t,a,par){const e=document.createElementNS(csNS,t);for(const k in a)e.setAttribute(k,a[k]);if(par)par.append(e);return e}
 /* rolling digits: each digit is a 0-9 strip that slides to its number. Screen readers get the plain text */
@@ -3862,7 +3852,7 @@ function csRoll(el,txt){txt=String(txt);el.classList.add("cs-roll");el.setAttrib
 /* a pen tick, drawn stroke by stroke */
 function csTick(){const v=csEl("svg",{class:"cs-tick",viewBox:"0 0 24 24","aria-hidden":"true"});csEl("path",{d:"M3 13l6 6L21 5",pathLength:"1"},v);return v}
 /* the two answers left on screen glide to their new place instead of jumping when the others are cleared away */
-function csGlide(els,change){const was=els.map(e=>e.getBoundingClientRect().top);change();if(csStill())return;
+function csGlide(els,change){const was=els.map(e=>e.getBoundingClientRect().top);change();
   els.forEach((e,i)=>{const d=was[i]-e.getBoundingClientRect().top;if(Math.abs(d)>1&&e.animate)e.animate([{translate:"0 "+d+"px"},{translate:"0 0"}],{duration:280,easing:"cubic-bezier(.23,1,.32,1)"})})}
 const CS_FMTS=[
   {id:"chart",name:"Chart of the day",sub:"One real chart. Make the call, then watch what really happened."},
@@ -3929,7 +3919,7 @@ function csTrend(g){if(!g||!g.isConnected)return;const old=g.querySelector(".cs-
       seg(r.ns,"","3 5","color-mix(in srgb,var(--ink) 40%,transparent)",1.5);if(lastDone>0)seg(r.ns.slice(0,lastDone+1),"",null,"var(--good)",2.5)});
     g.prepend(svg)})}
 /* diagrams draw themselves in, like ink */
-function inkIn(el){if(!el||matchMedia("(prefers-reduced-motion: reduce)").matches)return el;let i=0;
+function inkIn(el){if(!el)return el;let i=0;
   el.querySelectorAll("path,line,polyline,polygon").forEach(p=>{const st=p.getAttribute("stroke")||getComputedStyle(p).stroke;if(!st||st==="none")return;if(p.getAttribute("stroke-dasharray"))return;p.setAttribute("pathLength","1");p.classList.add("cs-ink");p.style.setProperty("--i",Math.min(i++,14))});
   el.querySelectorAll("rect,circle,text,ellipse").forEach(p=>{p.classList.add("cs-fill");p.style.setProperty("--i",Math.min(i++,14))});return el}
 
@@ -3985,10 +3975,10 @@ function achCheck(){state.ach=state.ach||{};const fresh=achList().filter(x=>x.ok
   const stars=fresh.filter(x=>x.star),rest=fresh.filter(x=>!x.star);
   if(stars.length===1)rest.push(stars[0]);else if(stars.length>1)rest.push({i:"⭐",t:stars.length+" lessons at 100%",d:stars.map(x=>x.t.replace(" at 100%","")).join(", ")});
   rest.sort((a,b)=>(b.rank?1:0)-(a.rank?1:0));celebrate(rest.concat(tools))}
-function celebrate(q){if(!q.length)return;const x=q[0];const still=matchMedia("(prefers-reduced-motion: reduce)").matches;sfx(x.rank||x.i==="🏆"||x.i==="👑"?"session":"lesson");
-  const burst=h("div",{class:"cburst","aria-hidden":"true"});if(!still)for(let k=0;k<14;k++)burst.append(h("span",{style:`--a:${k*360/14+(R()*12-6)}deg;--d:${(.05*k%.35).toFixed(2)}s;--r:${90+Math.round(R()*50)}px`},k%3?"✦":"⭐"));
+function celebrate(q){if(!q.length)return;const x=q[0];sfx(x.rank||x.i==="🏆"||x.i==="👑"?"session":"lesson");
+  const burst=h("div",{class:"cburst","aria-hidden":"true"});for(let k=0;k<14;k++)burst.append(h("span",{style:`--a:${k*360/14+(R()*12-6)}deg;--d:${(.05*k%.35).toFixed(2)}s;--r:${90+Math.round(R()*50)}px`},k%3?"✦":"⭐"));
   const close=()=>{ov.remove();celebrate(q.slice(1))};
-  const ov=h("div",{class:"celebrate"+(still?" still":""),role:"dialog","aria-label":x.t,on:{click:e=>{if(e.target===ov)close()}}},
+  const ov=h("div",{class:"celebrate",role:"dialog","aria-label":x.t,on:{click:e=>{if(e.target===ov)close()}}},
     h("div",{class:"cbox"},h("div",{class:"cstage"},h("div",{class:"crays"}),burst,h("div",{class:"cicon"},x.i)),
       h("div",{class:"eyebrow"},x.eyebrow||(x.rank?"Title unlocked":"Achievement")),h("h2",{},x.t),x.d?h("p",{},x.d):null,
       x.list?h("div",{class:"ctlist"},...x.list.map((t,k)=>h("div",{class:"ctitem",style:"--k:"+k},h("span",{class:"ii"},t.i),h("span",{},h("b",{},t.t),h("span",{},t.d))))):null,
@@ -4118,7 +4108,7 @@ function notesView(m){if(NOTES_MODE!=="deck")return notesHub(m);const S=noteSlid
     else slide.innerHTML=x.html;
     const pin=studyPin(x);if(pin)slide.prepend(h("div",{class:"studyflag"},(pin.qi>=0||pin.kind)?h("button",{class:"primary studygo",on:{click:()=>{if(pinChecks(pin.id).length)startSession("pins",pin.id)}}},x.cover?"Try a chart ▶":"Check yourself ▶"):null,"📌 "+(x.cover?"You missed a chart question from this lesson in the Level "+pin.lv+" test. Read it through to the end.":"You missed a question on this in the Level "+pin.lv+" test.")));
     studySeen(x,pos===inL.length-1);paintPins();
-    if(!quiet&&!matchMedia("(prefers-reduced-motion: reduce)").matches){slide.style.animation="none";void slide.offsetWidth;slide.style.animation=(dir>0?"slidein":"slideback")+" .25s ease-out"}
+    if(!quiet){slide.style.animation="none";void slide.offsetWidth;slide.style.animation=(dir>0?"slidein":"slideback")+" .25s ease-out"}
     dots.innerHTML="";inL.forEach((y,j)=>dots.append(h("button",{class:"dot"+(y===x?" on":""),"aria-label":"Slide "+(j+1),on:{click:()=>go(S.indexOf(y))}})));
     prev.disabled=k===0;next.disabled=k===S.length-1;next.textContent=k<S.length-1&&S[k+1].cover?"Next lesson ›":"Next ›";
     links.forEach((a,j)=>a&&a.classList.toggle("on",j===k));const on=links[k];if(on&&side.scrollHeight>side.clientHeight)on.scrollIntoView({block:"nearest"})}
@@ -5792,7 +5782,7 @@ function drawProfile(cv,d,o={}){const dpr=window.devicePixelRatio||1,w=cv.client
   (o.tags||[]).forEach(t=>{const py=Y(t.p);x.fillStyle=rc(t.c);x.fillText(t.text,X0+4,py-9)})}
 function mountProfile(cv,getArgs,anim){let p=1;const draw=()=>{const [d,o]=getArgs();drawProfile(cv,d,p<1?Object.assign({},o,{__p:p}):o)};live.add(draw);
   const ro=new ResizeObserver(()=>{if(!cv.isConnected){ro.disconnect();live.delete(draw);return}draw()});ro.observe(cv);
-  draw.play=()=>{if(matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches){p=1;draw();return}const t0=performance.now(),D=(anim&&anim.ms)||2400;p=0;
+  draw.play=()=>{const t0=performance.now(),D=(anim&&anim.ms)||2400;p=0;
     const tick=now=>{if(!cv.isConnected){p=1;return}p=Math.min(1,(now-t0)/D);draw();if(p<1)requestAnimationFrame(tick)};requestAnimationFrame(tick)};
   if(anim)draw.play();else draw();return draw}
 const profCv=()=>h("canvas",{class:"chart prof","aria-label":"Market Profile of one session: a letter for every half hour at each price it traded"});

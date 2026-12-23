@@ -235,7 +235,6 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
   .shelf{min-height:300px}
   .phone{width:280px;height:570px}
 }
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.in,.reveal{opacity:1;transform:none}.climb .path,.curve .saw{stroke-dashoffset:0}}
 </style>
 </head>
 <body>
@@ -395,7 +394,6 @@ const PAL={
 };
 const $=s=>document.querySelector(s);
 const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
-const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const redraws=[];
 function setPal(k){
   const p=PAL[k]||PAL.night,r=document.documentElement.style;
@@ -429,7 +427,7 @@ const fmt=v=>v>=1000?Math.round(v).toLocaleString('en-US'):v>=10?v.toFixed(1):v.
 
 // ---------- HERO ----------
 (function(){
-  const c=$('#heroC'),b=D.hero.b;let shown=RM?b.length:0,t0=performance.now(),G;
+  const c=$('#heroC'),b=D.hero.b;let shown=0,t0=performance.now(),G;
   const P=pivots(b,8);
   function draw(){
     G=fit(c);const {x,w,h}=G;x.clearRect(0,0,w,h);
@@ -469,7 +467,7 @@ const fmt=v=>v>=1000?Math.round(v).toLocaleString('en-US'):v>=10?v.toFixed(1):v.
   let tDone=0;
   function tick(now){if(shown<b.length){shown=Math.min(b.length,Math.floor((now-t0-500)/14));if(shown<0)shown=0;if(shown>=b.length)tDone=now}
     draw();if(shown<b.length||now-tDone<1000)requestAnimationFrame(tick)}
-  if(RM)tDone=-1e9;requestAnimationFrame(tick);
+  requestAnimationFrame(tick);
   redraws.push(draw);addEventListener('resize',draw);
 })();
 function supLine(b,a,z){let i1=a;for(let i=a;i<Math.min(a+30,z);i++)if(b[i][3]<b[i1][3])i1=i;let s=Infinity;for(let j=i1+8;j<z&&j<b.length;j++)s=Math.min(s,(b[j][3]-b[i1][3])/(j-i1));return isFinite(s)?[i1,s]:null}
@@ -512,7 +510,7 @@ const TOOLS=[["Level 1","Swings, zones and a risk box","Mark <b>swing highs and 
   const b=D.hero.b.slice(20,140),c=$('#toolC');let lvl=0;
   TOOLS.forEach((t,i)=>{const e=document.createElement('button');e.className='tab';e.textContent=t[0];e.onclick=()=>{set(i,true)};$('#tabs').appendChild(e)});
   function set(i,p){lvl=i;[...$('#tabs').children].forEach((e,j)=>e.setAttribute('aria-pressed',j===i));$('#toolnote').innerHTML=TOOLS[i][2];draw();
-    if(p&&!RM){const e=$('#pop');e.textContent='🔓 '+TOOLS[i][1].toUpperCase();e.classList.remove('go');void e.offsetWidth;e.classList.add('go')}}
+    if(p){const e=$('#pop');e.textContent='🔓 '+TOOLS[i][1].toUpperCase();e.classList.remove('go');void e.offsetWidth;e.classList.add('go')}}
   function draw(){
     const {x,w,h}=fit(c);x.clearRect(0,0,w,h);
     const rsiH=lvl>=2?70:0,pf=lvl>=3?Math.min(110,w*.2):0;
