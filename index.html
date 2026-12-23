@@ -1123,6 +1123,17 @@ button.opt:disabled:not(.pick-good):not(.pick-bad):not(.picked){opacity:.45;tran
 .sfx .sdays i{width:22px;height:22px;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--ink) 45%,transparent)}
 .sfx .sdays .on i{background:var(--ink);border-color:var(--ink)}.sfx .sdays .miss i{border:1.5px dashed var(--muted)}
 .sfx .sdays .now i{background:var(--accent);border-color:var(--accent);animation:cs-dot 360ms var(--ease) 700ms backwards}@keyframes cs-dot{from{background:transparent;transform:scale(.8)}60%{transform:scale(1.2)}}
+/* motion pass: finishing a lesson on the level path */
+.cs-lpw{margin:14px 0 4px}.cs-lp{display:block;width:100%;height:auto;overflow:visible}
+.cs-lp path{fill:none;stroke-linejoin:round;stroke-linecap:round}.cs-lp .trail{stroke:color-mix(in srgb,var(--ink) 35%,transparent);stroke-width:2;stroke-dasharray:3 6}
+.cs-lp .inked{stroke:var(--good);stroke-width:3}.cs-lp .leg{stroke-dasharray:1;stroke-dashoffset:1;opacity:0;animation:cs-pen 450ms var(--ease) 760ms forwards,cs-fade 1ms linear 760ms forwards}
+.cs-lp circle{fill:var(--panel);stroke:var(--ink);stroke-width:1.5}.cs-lp .done circle{stroke:var(--good);stroke-width:2.5}
+.cs-lp .ring{fill:none;stroke:var(--good);stroke-width:3.5;stroke-dasharray:1;stroke-dashoffset:1;animation:cs-pen 420ms var(--ease) 260ms forwards}
+.cs-lp text{font:600 12.5px var(--f-mono);fill:var(--ink);text-anchor:middle;dominant-baseline:central}
+.cs-lp .next{transform-box:fill-box;transform-origin:center;animation:cs-settle 420ms var(--ease) 1080ms backwards}.cs-lp .next circle{animation:cs-hot 200ms ease 1080ms forwards}.cs-lp .next text{animation:cs-hott 200ms ease 1080ms forwards}
+@keyframes cs-settle{from{transform:scale(.8)}60%{transform:scale(1.1)}}@keyframes cs-hot{to{fill:var(--accent);stroke:var(--accent)}}@keyframes cs-hott{to{fill:var(--panel)}}
+.cs-lp .st{transform-box:fill-box;transform-origin:center;opacity:0;animation:cs-slam 380ms var(--ease) 600ms forwards}.cs-lp .st rect{fill:var(--panel);stroke:var(--accent);stroke-width:2}.cs-lp .st text{font-size:12px;fill:var(--accent)}
+.cs-lpn{margin:6px 0 0;font-weight:600}.cs-lpn span{font:500 12px var(--f-mono);color:var(--muted);margin-right:10px}
 </style>
 <header class="topbar"><span class="brand">Chart School</span><nav id="topnav" aria-label="Sections"></nav><span class="chip" id="streak"></span><button class="lookbtn" id="lookbtn" aria-label="Appearance: colours and dark mode" title="Colours and dark mode"></button><a class="chip sync" id="sync" href="#sync" hidden></a>
   <div class="themes" role="group" aria-label="Appearance"><button id="th-light" data-t="light">Light</button><button id="th-dark" data-t="dark">Dark</button><button id="th-auto" data-t="auto">Auto</button></div></header>
@@ -3704,7 +3715,7 @@ function renderStep(){STEP_AT=Date.now();try{document.activeElement&&document.ac
       h("div",{class:"opts row"},...[["Nailed it","Great. You'll see this again in a few days to lock it in."],["Partly","Normal. Saying it again later is how it sticks."],["Missed it","That's useful to know. It'll come back soon."]].map(([l,m],k)=>h("button",{"data-key":String(k+1),on:{click:e=>{[...e.currentTarget.parentNode.children].forEach(b=>b.disabled=true);e.currentTarget.classList.add("pick-good");
         const n=h("p",{class:"read"},m);reveal.append(n);const cb=nextBtn("Continue",go);reveal.append(cb);if(cb.scrollIntoView)cb.scrollIntoView({block:"nearest",behavior:"smooth"})}}},l))))}
   else if(T==="lessonDone"){sfx("lesson");const L=LESSONS.find(x=>x.id===st.lesson);const first=!state.done[L.id];state.done[L.id]=true;delete state.pos[L.id];unlockLesson(L.id);lvlCheck();save();
-    card.classList.add("hook");card.append(h("div",{class:"eyebrow"},"Lesson "+L.n+" complete"),h("h2",{class:"hero"},L.t+": done"),
+    card.classList.add("hook");card.append(h("div",{class:"eyebrow"},"Lesson "+L.n+" complete"),h("h2",{class:"hero"},L.t+": done"),csLessonPath(L,first),
       h("p",{class:"lead"},first?"Its questions now join your review deck. They'll come back tomorrow, then in 3 days, a week, two weeks and a month.":"Nice refresher."),nextBtn("Continue",go));pop(true)}
   else if(T==="summary"){setTimeout(()=>sfx("session"),150);bumpStreak();const mins=Math.max(1,Math.round((Date.now()-S_.start)/60000));if(!S_.counted){S_.counted=true;csJournalAdd(S_,mins);state.mins=state.mins||{};const lv=S_.lesson?(LESSONS.find(x=>x.id===S_.lesson)||{}).lv||1:curLevel();state.mins[lv]=(state.mins[lv]||0)+mins}save();const due=CARDS.filter(c=>state.cards[c.id]&&state.cards[c.id].due===addDays(today(),1)).length;
     if(st.gate){const G=st.gate;card.classList.add("hook");card.append(h("div",{class:"eyebrow"},"Practice done · "+S_.right+" of "+S_.asked+" right"),h("h2",{class:"hero"},"Now the Level "+st.lv+" test"),
@@ -3900,6 +3911,21 @@ function csTrend(g){if(!g||!g.isConnected)return;const old=g.querySelector(".cs-
     rows.forEach(r=>{const done=r.ns.filter(n=>n.classList.contains("done")||n.classList.contains("next"));const lastDone=r.ns.indexOf(done[done.length-1]);
       seg(r.ns,"","3 5","color-mix(in srgb,var(--ink) 40%,transparent)",1.5);if(lastDone>0)seg(r.ns.slice(0,lastDone+1),"",null,"var(--good)",2.5)});
     g.prepend(svg)})}
+/* lesson finished: its ring closes, it gets stamped, and the line is inked on to the next lesson */
+function csLessonPath(L,first){const ls=lvlLessons(L.lv),at=ls.indexOf(L);if(at<0)return null;const gate=LEVELS[L.lv-1].gate;
+  const all=ls.map(x=>({n:String(x.n),done:!!state.done[x.id]})).concat({n:"T",done:!!state.done[gate]});
+  const phone=document.documentElement.classList.contains("is-phone"),max=phone?6:11,a=Math.max(0,Math.min(at-2,all.length-max)),win=all.slice(a,a+max),i0=at-a;
+  const W=phone?330:680,H=150,px=28;const pt=win.map((_,i)=>{const t=i/Math.max(1,win.length-1);return[px+t*(W-2*px),H-34-t*(H-92)+(i%2?-20:8)]});
+  const line=p=>"M"+p.map(q=>q.map(v=>v.toFixed(1)).join(" ")).join("L");
+  const v=csEl("svg",{class:"cs-lp",viewBox:"0 0 "+W+" "+H,role:"img","aria-label":"Lesson "+L.n+" done on the Level "+L.lv+" path"});
+  let reach=i0;while(reach+1<win.length&&win[reach].done&&win[reach+1].done)reach++;
+  csEl("path",{class:"trail",d:line(pt)},v);const inked=first?i0:Math.min(win.length-1,reach+1);if(inked>0)csEl("path",{class:"inked",d:line(pt.slice(0,inked+1))},v);
+  if(first&&i0+1<win.length)csEl("path",{class:"inked leg",pathLength:"1",d:line(pt.slice(i0,i0+2))},v);
+  win.forEach((w,i)=>{const [x,y]=pt[i],me=i===i0,nx=i===i0+1&&!w.done;const g=csEl("g",{class:"nd"+(me?" me":w.done?" done":nx?" next":"")},v);
+    csEl("circle",{cx:x,cy:y,r:15},g);if(me)csEl("circle",{class:"ring",cx:x,cy:y,r:15,pathLength:"1",transform:`rotate(-90 ${x} ${y})`},g);csEl("text",{x,y:y+.5},g).textContent=w.n});
+  const [sx,sy]=pt[i0],cx=Math.max(30,Math.min(W-30,sx)),st=csEl("g",{class:"st"},v);csEl("rect",{x:cx-25,y:sy-45,width:50,height:21,rx:3},st);csEl("text",{x:cx,y:sy-34},st).textContent="DONE";
+  const nx=ls.find(x=>!state.done[x.id]);
+  return h("div",{class:"cs-lpw"},v,h("p",{class:"cs-lpn"},h("span",{},"Next up"),nx?"Lesson "+nx.n+": "+nx.t:state.done[gate]?"Every lesson in Level "+L.lv+" is done":"The Level "+L.lv+" test"))}
 /* diagrams draw themselves in, like ink */
 function inkIn(el){if(!el)return el;let i=0;
   el.querySelectorAll("path,line,polyline,polygon").forEach(p=>{const st=p.getAttribute("stroke")||getComputedStyle(p).stroke;if(!st||st==="none")return;if(p.getAttribute("stroke-dasharray"))return;p.setAttribute("pathLength","1");p.classList.add("cs-ink");p.style.setProperty("--i",Math.min(i++,14))});
