@@ -1185,7 +1185,8 @@ async function sendNow(){clearTimeout(SY.timer);if(!SY.ref||!SY.ready)return;if(
     setSync(c==="quota_exceeded"?"full":navigator.onLine===false?"wait":"err")}
   SY.busy=false;if(SY.again){SY.again=false;sendNow()}}
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")sendNow()});
-function refreshView(){applyTheme(state.theme||"auto");if(SESSION||TVS)return;const id=(location.hash||"#home").slice(1);if(id==="chart")renderNav();else route()}
+/* new progress is already in `state`; never redraw under a running lesson or level test, or its answers are lost */
+function refreshView(){applyTheme(state.theme||"auto");if(SESSION||TVS||TEST_ON)return;const id=(location.hash||"#home").slice(1);if(id==="chart")renderNav();else route()}
 
 /* ---------- website sync: email + password account on Supabase ---------- */
 const SBC=(window.CS_SB&&/^https:\/\//.test(window.CS_SB.url||""))?window.CS_SB:null;
