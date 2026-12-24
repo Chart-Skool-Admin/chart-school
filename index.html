@@ -1148,6 +1148,7 @@ button.opt:disabled:not(.pick-good):not(.pick-bad):not(.picked){opacity:.45;tran
 .cs-file .now{animation:cs-fade 120ms ease 420ms both}.cs-file .now rect{transform-box:fill-box;transform-origin:50% 100%;animation:cs-growy 700ms var(--ease) 440ms backwards}.cs-file .now.dn rect{transform-origin:50% 0}@keyframes cs-growy{from{transform:scaleY(.02)}}
 .cs-file dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:8px 12px;margin:12px 0 0;padding-top:10px;border-top:1.5px solid color-mix(in srgb,var(--ink) 18%,transparent)}.cs-file dd{margin:1px 0 0;font-weight:600}
 .cs-file .stp{position:absolute;right:12px;top:32px;border:2.5px solid var(--good);color:var(--good);font:600 13px var(--f-mono);padding:3px 8px;border-radius:3px;transform:rotate(-9deg);animation:cs-slam 380ms var(--ease) 1150ms backwards}
+.mcage{padding:2px 14px 4px;font-size:12px;line-height:16px;flex:none}
 </style>
 <header class="topbar"><span class="brand">Chart School</span><nav id="topnav" aria-label="Sections"></nav><span class="chip" id="streak"></span><button class="lookbtn" id="lookbtn" aria-label="Appearance: colours and dark mode" title="Colours and dark mode"></button><a class="chip sync" id="sync" href="#sync" hidden></a>
   <div class="themes" role="group" aria-label="Appearance"><button id="th-light" data-t="light">Light</button><button id="th-dark" data-t="dark">Dark</button><button id="th-auto" data-t="auto">Auto</button></div></header>
@@ -4426,15 +4427,19 @@ async function mcGecko(sym,iv){const mcp=await window.claude.use("mcp");if(!mcp)
   return bars}
 let mcRevxDead=false;
 /* stocks: baked history (stocks-data.js) topped up with the latest candles, which a GitHub job
-   reads from Yahoo Finance every 30 minutes in US market hours and publishes to the stock-data branch */
+   reads from Yahoo Finance and publishes to the stock-data branch. GitHub often starts it hours late, so the chart shows when the prices were made */
 const STK_LIVE="https://raw.githubusercontent.com/Chart-Skool-Admin/chart-school/stock-data/stocks-live.json";let stkLive=null,stkLiveT=0;
 async function stkLiveGet(){if(stkLive&&Date.now()-stkLiveT<5*6e4)return stkLive;try{const j=await mcFetchJson(STK_LIVE+"?t="+Math.floor(Date.now()/3e5));if(j&&j.sets){stkLive=j;stkLiveT=Date.now()}}catch(e){}return stkLive}
 function stkSet(src,sym,iv){const s=src&&src.sets&&src.sets.find(x=>x.s===sym&&x.iv===iv);return s?s.b.map(k=>({t:s.t0+k[0]*s.st,o:k[1],h:k[2],l:k[3],c:k[4],v:k[5]})):[]}
+/* when the price file was made, in the viewer's own time: "24 Dec 03:53" */
+const stkWhen=t=>{const d=new Date(t);return d.toLocaleDateString("en-GB",{day:"numeric",month:"short"})+" "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")};
 async function mcStock(sym,iv){const base=iv==="W"||iv==="M"?"D":iv;const live=await stkLiveGet();const m=new Map();
-  stkSet(window.RW_STOCKS,sym,base).forEach(b=>m.set(b.t,b));stkSet(live,sym,base).forEach(b=>m.set(b.t,b));
+  const old=stkSet(window.RW_STOCKS,sym,base),fresh=stkSet(live,sym,base);
+  /* if the baked history ends long before the latest candles begin, leave it out: a shorter chart is better than one that silently skips weeks (5 days allows for a holiday weekend) */
+  if(!(old.length&&fresh.length&&fresh[0].t-old[old.length-1].t>5*864e5))old.forEach(b=>m.set(b.t,b));fresh.forEach(b=>m.set(b.t,b));
   let bars=[...m.values()].sort((a,b)=>a.t-b.t);if(!bars.length)throw new Error("no data");
   if(iv==="W")bars=mcGroup(bars,0,mcMonday);if(iv==="M")bars=mcGroup(bars,0,t=>{const d=new Date(t);return Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),1)});
-  return mcCache[sym+"|"+iv]={bars,src:live?"Yahoo Finance, delayed":"saved history"}}
+  return mcCache[sym+"|"+iv]={bars,src:live?"Yahoo Finance · updated "+stkWhen(live.t):"Saved prices, to "+mcDate(bars[bars.length-1].t,"D")}}
 async function mcLoad(sym,iv){const key=sym+"|"+iv;if(STOCKS.includes(sym))return mcStock(sym,iv);
   if(mcOnline()){if(!mcRevxDead){try{const bars=await mcRevx(sym,iv);mcWhy="";return mcCache[key]={bars,src:"Revolut X"}}catch(e){mcWhy=(e&&[e.code,e.message].filter(Boolean).join(": ").slice(0,160))||String(e);if(/UnsupportedProtocol|server_not_connected|not_granted/.test(mcWhy))mcRevxDead=true}}
     try{const bars=await mcGecko(sym,iv);mcWhy="";return mcCache[key]={bars,src:"CoinGecko (approx. candles)"}}catch(e){mcWhy=(e&&[e.code,e.message].filter(Boolean).join(": ").slice(0,160))||String(e)}}const bi={M:"1M",W:"1w","3D":"3d",D:"1d","720":"12h","240":"4h","60":"1h","30":"30m","15":"15m","5":"5m"}[iv];let lastErr;
@@ -4468,7 +4473,7 @@ function ctFresh(){state.ctSeen=state.ctSeen||{};const f=CHART_TOOLS.filter(x=>c
   const by={};f.forEach(x=>(by[x.lv]=by[x.lv]||[]).push(x));
   return Object.keys(by).sort().map(lv=>{const a=by[lv];return{i:"🔓",tool:true,eyebrow:"Level "+lv+" · new chart tool"+(a.length>1?"s":""),t:a.length>1?a.length+" new tools on your chart":a[0].t,d:a.length>1?"":a[0].d,list:a.length>1?a:null,go:"#chart"}})}
 function chartView(m,RPX){const cfg=RPX?rpChartCfg(RPX):mcCfg();const k0_=m.children.length;let bars=[],src="",tool="cursor",pend=null,hover=null,view={start:0,n:120,ys:1,yo:0},axisX=null,axisY=null,axTap={t:0,k:""},pan=null,ov=null,prac=null,sel=null,drag=null,tap=null,place=null,ws=null,wsKey="",wsTry=0,wsHost=0,rafQ=false,lastTick=0;
-  const cv=h("canvas",{class:"mcanvas","aria-label":"Price chart. Scroll to zoom, drag to move."});const stat=h("span",{class:"score"});const pxEl=h("span",{class:"mcpx"});
+  const cv=h("canvas",{class:"mcanvas","aria-label":"Price chart. Scroll to zoom, drag to move."});const stat=h("span",{class:"score"});const age=h("div",{class:"score mcage"});const pxEl=h("span",{class:"mcpx"});
   const drawsOf=()=>cfg.draw[cfg.sym]=cfg.draw[cfg.sym]||[];
   /* toolbar */
   const coin=h("select",{class:"mcsel","aria-label":STK?"Stock":"Coin"},...MC_COINS.map(c=>{const o=h("option",{value:c},symLbl(c));if(c===cfg.sym)o.selected=true;return o}));
@@ -4531,7 +4536,7 @@ function chartView(m,RPX){const cfg=RPX?rpChartCfg(RPX):mcCfg();const k0_=m.chil
       h("div",{class:"row"},mcOnline()?h("button",{on:{click:async()=>{try{const pm=await window.claude.use("permissions");if(!pm)return;const st=await pm.request(["mcp"]);if(st&&st.mcp==="denied")await pm.manage().catch(()=>{});reload(true)}catch(e){}}}},"Allow prices"):null,
         h("button",{class:"primary",on:{click:()=>reload(true)}},"Try again")),
       mcWhy?h("span",{class:"score",style:"display:block"},/UnsupportedProtocol/.test(mcWhy)?"Price connectors aren't answering. Check that CoinGecko is connected in your Claude settings.":"Reason: "+mcWhy):null)}}
-  function upd(){const L_=bars[bars.length-1],P_=bars[bars.length-2];pxEl.innerHTML="";if(L_){const ch=P_?(L_.c-P_.c)/P_.c*100:0;pxEl.append(h("b",{},"$"+mcFmt(L_.c)),h("span",{class:ch>=0?"up":"dn"},(ch>=0?" +":" ")+ch.toFixed(2)+"%"))}const now=new Date();stat.textContent=bars.length?(ws&&Date.now()-lastTick<15000?"● Real-time · "+src:"Live from "+src+" · "+String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0")):""}
+  function upd(){const L_=bars[bars.length-1],P_=bars[bars.length-2];pxEl.innerHTML="";if(L_){const ch=P_?(L_.c-P_.c)/P_.c*100:0;pxEl.append(h("b",{},"$"+mcFmt(L_.c)),h("span",{class:ch>=0?"up":"dn"},(ch>=0?" +":" ")+ch.toFixed(2)+"%"))}if(STK)age.textContent=bars.length?src:"";const now=new Date();stat.textContent=bars.length?STK?src:(ws&&Date.now()-lastTick<15000?"● Real-time · "+src:"Live from "+src+" · "+String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0")):""}
 
   /* geometry, rebuilt on every draw */
   let G=null;
@@ -4838,7 +4843,7 @@ function chartView(m,RPX){const cfg=RPX?rpChartCfg(RPX):mcCfg();const k0_=m.chil
       h("button",{class:"mcicon","aria-label":"Chart settings",on:{click:()=>{moreS.hidden=false}}},"⚙︎"));
     [...toolRow.querySelectorAll(".ml")].forEach(x=>x.remove());logB.textContent="Log scale";refB.textContent="↻ Refresh prices";
     const tb=h("div",{class:"mctb"},toolRow,h("button",{class:"primary mcpracbtn",on:{click:()=>{pracS.hidden=false}}},"🎯 Practice"));
-    m.innerHTML="";m.append(h("div",{class:"mcphone"},head,h("div",{class:"mcivs"},ivRow),mcwrap,panel,tb),moreS,pracS)}}
+    m.innerHTML="";m.append(h("div",{class:"mcphone"},head,h("div",{class:"mcivs"},ivRow),STK?age:null,mcwrap,panel,tb),moreS,pracS)}}
 
 /* =====================================================================
    Real market practice: lesson drills use windows of real BTC/ETH history

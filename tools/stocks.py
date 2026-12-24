@@ -13,6 +13,9 @@ NY = ZoneInfo("America/New_York")
 TICKERS = ["SPY", "QQQ", "AAPL", "NVDA", "TSLA", "MSFT", "AMZN", "META"]
 H1 = ["SPY", "AAPL", "NVDA"]          # 1-hour sets (like BTC/ETH/SOL 1-hour)
 M30 = ["SPY", "QQQ", "AAPL"]          # 30-minute sessions for Market Profile
+# How far back the latest-prices file reaches: well past the date stocks-data.js was built, so the two overlap.
+# Yahoo only gives 30-minute candles for the last 60 days.
+LIVE = dict(days_d=420, days_h=180, days_h1=180, days_30=58)
 UA = {"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15"}
 
 
@@ -78,6 +81,19 @@ def four_hour(h1):
     return out
 
 
+def fill_days(days, h1):
+    """Yahoo's daily list sometimes lacks the newest session. Build any missing day from that day's hourly candles."""
+    have = {d[0] for d in days}
+    out = {}
+    for k, o, h, l, c, v in h1:
+        day = k - k % 86400000
+        if day in have or (days and day < days[0][0]):
+            continue
+        p = out.get(day)
+        out[day] = (day, p[1], max(p[2], h), min(p[3], l), c, p[5] + v) if p else (day, o, h, l, c, v)
+    return sorted(days + list(out.values()))
+
+
 def pack(sym, iv, bars, st):
     t0 = bars[0][0]
     r = lambda x: round(x, 2) if x >= 10 else round(x, 4)
@@ -93,9 +109,10 @@ def pack(sym, iv, bars, st):
 def build(days_d, days_h, days_h1, days_30, h4_all=True):
     sets = []
     for t in TICKERS:
-        sets.append(pack(t, "D", daily(fetch(t, "1d", days_d)), 86400000))
+        days = daily(fetch(t, "1d", days_d))
         time.sleep(1)
         h1 = intraday(fetch(t, "60m", days_h))
+        sets.append(pack(t, "D", fill_days(days, h1), 86400000))
         sets.append(pack(t, "240", four_hour(h1), 4 * 3600000))
         cut = h1[-1][0] - days_h1 * 86400000 if h1 else 0
         if t in H1:
@@ -117,7 +134,7 @@ if __name__ == "__main__":
             f.write("window.RW_STOCKS=" + body + ";\n")
         print("stocks-data.js", len(body), "bytes", [(s["s"], s["iv"], len(s["b"])) for s in sets])
     else:
-        sets = build(days_d=420, days_h=40, days_h1=40, days_30=10)
+        sets = build(**LIVE)
         import os
         os.makedirs("live", exist_ok=True)
         with open("live/stocks-live.json", "w") as f:

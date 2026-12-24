@@ -4,8 +4,8 @@ name: Stock prices
 # which the app loads from raw.githubusercontent.com (no key in the page).
 on:
   schedule:
-    - cron: "*/30 13-21 * * 1-5"   # every 30 minutes while US markets are open (UTC)
-    - cron: "30 22 * * 1-5"        # once after the close
+    - cron: "7,37 13-21 * * 1-5"   # asks for every 30 minutes while US markets are open (UTC); GitHub skips many, fewer away from :00 and :30
+    - cron: "52 22 * * 1-5"        # once after the close
   workflow_dispatch:
     inputs:
       mode:
