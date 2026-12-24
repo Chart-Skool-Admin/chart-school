@@ -13,6 +13,9 @@ NY = ZoneInfo("America/New_York")
 TICKERS = ["SPY", "QQQ", "AAPL", "NVDA", "TSLA", "MSFT", "AMZN", "META"]
 H1 = ["SPY", "AAPL", "NVDA"]          # 1-hour sets (like BTC/ETH/SOL 1-hour)
 M30 = ["SPY", "QQQ", "AAPL"]          # 30-minute sessions for Market Profile
+# How far back the latest-prices file reaches: well past the date stocks-data.js was built, so the two overlap.
+# Yahoo only gives 30-minute candles for the last 60 days.
+LIVE = dict(days_d=420, days_h=180, days_h1=180, days_30=58)
 UA = {"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15"}
 
 
@@ -117,7 +120,7 @@ if __name__ == "__main__":
             f.write("window.RW_STOCKS=" + body + ";\n")
         print("stocks-data.js", len(body), "bytes", [(s["s"], s["iv"], len(s["b"])) for s in sets])
     else:
-        sets = build(days_d=420, days_h=40, days_h1=40, days_30=10)
+        sets = build(**LIVE)
         import os
         os.makedirs("live", exist_ok=True)
         with open("live/stocks-live.json", "w") as f:
